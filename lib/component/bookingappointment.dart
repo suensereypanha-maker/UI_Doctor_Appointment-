@@ -1,10 +1,12 @@
+
 import 'package:flutter/material.dart';
 
 class bookingappointment extends StatefulWidget {
   const bookingappointment({super.key});
 
   @override
-  State<bookingappointment> createState() => _bookingappointmentState();
+  State<bookingappointment> createState() =>
+      _bookingappointmentState();
 }
 
 class _bookingappointmentState extends State<bookingappointment> {
@@ -15,67 +17,64 @@ class _bookingappointmentState extends State<bookingappointment> {
   late DateTime selectedDate;
   late DateTime focusedMonth;
 
-  TimeOfDay fromTime = const TimeOfDay(hour: 1, minute: 0);
-  TimeOfDay toTime = const TimeOfDay(hour: 2, minute: 0);
+  // Default appointment time
+  TimeOfDay fromTime = const TimeOfDay(hour: 9, minute: 0);
+  TimeOfDay toTime = const TimeOfDay(hour: 9, minute: 30);
 
-  /// `true` when editing From Time, `false` when editing To Time
   bool isSelectingFrom = true;
 
-  late FixedExtentScrollController _hourController;
-  late FixedExtentScrollController _minuteController;
-  late FixedExtentScrollController _periodController;
+  // Prevent wheel callbacks while programmatically changing time.
+  bool isSyncingWheels = false;
+  int syncVersion = 0;
+
+  late FixedExtentScrollController hourController;
+  late FixedExtentScrollController minuteController;
+  late FixedExtentScrollController periodController;
 
   final TextEditingController noteController = TextEditingController();
 
-  static const List<String> _monthNames = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
+  static const List<String> monthNames = [
+    'January', 'February', 'March', 'April',
+    'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December'
   ];
 
-  static const List<String> _weekDays = [
-    'Mon',
-    'Tue',
-    'Wed',
-    'Thu',
-    'Fri',
-    'Sat',
-    'Sun',
+  static const List<String> weekDays = [
+    'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
   ];
 
   @override
   void initState() {
     super.initState();
+
     final now = DateTime.now();
+
     selectedDate = DateTime(now.year, now.month, now.day);
     focusedMonth = DateTime(now.year, now.month, 1);
 
-    _hourController = FixedExtentScrollController();
-    _minuteController = FixedExtentScrollController();
-    _periodController = FixedExtentScrollController();
+    hourController = FixedExtentScrollController(initialItem: 8);
+    minuteController = FixedExtentScrollController(initialItem: 0);
+    periodController = FixedExtentScrollController(initialItem: 0);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncWheelsToTime(fromTime, animate: false);
+      if (mounted) {
+        syncWheelsToTime(fromTime, animate: false);
+      }
     });
   }
 
   @override
   void dispose() {
-    _hourController.dispose();
-    _minuteController.dispose();
-    _periodController.dispose();
+    hourController.dispose();
+    minuteController.dispose();
+    periodController.dispose();
     noteController.dispose();
     super.dispose();
   }
+
+  // --------------------------------------------------
+  // DATE AND TIME FORMATTING
+  // --------------------------------------------------
 
   String formatDate(DateTime date) {
     return '${date.day.toString().padLeft(2, '0')}-'
@@ -85,88 +84,166 @@ class _bookingappointmentState extends State<bookingappointment> {
 
   String formatTime12Hour(TimeOfDay time) {
     final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+
     final minute = time.minute.toString().padLeft(2, '0');
+
     final period = time.period == DayPeriod.am ? 'AM' : 'PM';
+
     return '${hour.toString().padLeft(2, '0')}:$minute $period';
   }
 
-  void _syncWheelsToTime(TimeOfDay time, {bool animate = true}) {
-    final hourIndex = (time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod) - 1;
+  int timeToMinutes(TimeOfDay time) {
+    return time.hour * 60 + time.minute;
+  }
+
+  // --------------------------------------------------
+  // TIME WHEEL SYNCHRONIZATION
+  // --------------------------------------------------
+
+  void syncWheelsToTime(
+      TimeOfDay time, {
+        bool animate = true,
+      }) {
+    final hourIndex =
+        (time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod) - 1;
+
     final minuteIndex = time.minute;
-    final periodIndex = time.period == DayPeriod.am ? 0 : 1;
+
+    final periodIndex =
+    time.period == DayPeriod.am ? 0 : 1;
+
+    isSyncingWheels = true;
+
+    final currentVersion = ++syncVersion;
 
     if (animate) {
-      _hourController.animateToItem(
+      hourController.animateToItem(
         hourIndex,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
       );
-      _minuteController.animateToItem(
+
+      minuteController.animateToItem(
         minuteIndex,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
       );
-      _periodController.animateToItem(
+
+      periodController.animateToItem(
         periodIndex,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
       );
+
+      Future.delayed(const Duration(milliseconds: 350), () {
+        if (!mounted || currentVersion != syncVersion) return;
+
+        isSyncingWheels = false;
+      });
     } else {
-      if (_hourController.hasClients) _hourController.jumpToItem(hourIndex);
-      if (_minuteController.hasClients) {
-        _minuteController.jumpToItem(minuteIndex);
+      if (hourController.hasClients) {
+        hourController.jumpToItem(hourIndex);
       }
-      if (_periodController.hasClients) {
-        _periodController.jumpToItem(periodIndex);
+
+      if (minuteController.hasClients) {
+        minuteController.jumpToItem(minuteIndex);
       }
+
+      if (periodController.hasClients) {
+        periodController.jumpToItem(periodIndex);
+      }
+
+      isSyncingWheels = false;
     }
   }
 
-  void _onWheelChanged() {
-    if (!_hourController.hasClients ||
-        !_minuteController.hasClients ||
-        !_periodController.hasClients) {
+  // Convert wheel positions into TimeOfDay.
+  TimeOfDay getTimeFromWheels() {
+    final hour12 = (hourController.selectedItem % 12) + 1;
+
+    final minute = minuteController.selectedItem % 60;
+
+    final isPm = periodController.selectedItem % 2 == 1;
+
+    int hour24;
+
+    if (isPm) {
+      hour24 = hour12 == 12 ? 12 : hour12 + 12;
+    } else {
+      hour24 = hour12 == 12 ? 0 : hour12;
+    }
+
+    return TimeOfDay(
+      hour: hour24,
+      minute: minute,
+    );
+  }
+
+  // Called when the user scrolls any wheel.
+  void onWheelChanged(int index) {
+    if (isSyncingWheels || !mounted) return;
+
+    if (!hourController.hasClients ||
+        !minuteController.hasClients ||
+        !periodController.hasClients) {
       return;
     }
 
-    final selectedHour12 = (_hourController.selectedItem % 12) + 1;
-    final selectedMinute = _minuteController.selectedItem % 60;
-    final isPm = (_periodController.selectedItem % 2) == 1;
-
-    int hour24;
-    if (isPm) {
-      hour24 = selectedHour12 == 12 ? 12 : selectedHour12 + 12;
-    } else {
-      hour24 = selectedHour12 == 12 ? 0 : selectedHour12;
-    }
-
-    final updated = TimeOfDay(hour: hour24, minute: selectedMinute);
+    final updatedTime = getTimeFromWheels();
 
     setState(() {
       if (isSelectingFrom) {
-        fromTime = updated;
+        fromTime = updatedTime;
       } else {
-        toTime = updated;
+        toTime = updatedTime;
       }
     });
   }
 
-  void _switchTimeTarget(bool selectFrom) {
+  // Switch between From Time and To Time.
+  void switchTimeTarget(bool selectFrom) {
     if (isSelectingFrom == selectFrom) return;
+
     setState(() {
       isSelectingFrom = selectFrom;
     });
-    _syncWheelsToTime(selectFrom ? fromTime : toTime);
+
+    final selectedTime = selectFrom ? fromTime : toTime;
+
+    syncWheelsToTime(selectedTime);
   }
 
+  // --------------------------------------------------
+  // CONFIRM APPOINTMENT
+  // --------------------------------------------------
+
   void confirmBooking() {
-    final fromMinutes = fromTime.hour * 60 + fromTime.minute;
-    final toMinutes = toTime.hour * 60 + toTime.minute;
+    final fromMinutes = timeToMinutes(fromTime);
+    final toMinutes = timeToMinutes(toTime);
 
     if (toMinutes <= fromMinutes) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('End time must be after start time.'),
+          content: Text(
+            'End time must be after start time.',
+          ),
+          backgroundColor: accentRed,
+        ),
+      );
+      return;
+    }
+
+    if (selectedDate.isBefore(
+      DateTime.now().subtract(
+        Duration(
+          hours: TimeOfDay.now().hour,
+          minutes: TimeOfDay.now().minute,
+        ),
+      ),
+    )) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a valid date.'),
         ),
       );
       return;
@@ -176,44 +253,63 @@ class _bookingappointmentState extends State<bookingappointment> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirm Appointment'),
-        content: Text(
-          'Date: ${formatDate(selectedDate)}\n'
-              'From: ${formatTime12Hour(fromTime)}\n'
-              'To: ${formatTime12Hour(toTime)}\n'
-              'Note: ${note.isEmpty ? "No note" : note}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryGreen,
-              foregroundColor: Colors.white,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text(
+            'Confirm Appointment',
+            style: TextStyle(
+              color: primaryGreen,
+              fontWeight: FontWeight.bold,
             ),
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Appointment details confirmed!'),
-                ),
-              );
-              // TODO: Save appointment to Firebase.
-            },
-            child: const Text('Confirm'),
           ),
-        ],
-      ),
+          content: Text(
+            'Date: ${formatDate(selectedDate)}\n'
+                'From: ${formatTime12Hour(fromTime)}\n'
+                'To: ${formatTime12Hour(toTime)}\n'
+                'Note: ${note.isEmpty ? "No note" : note}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primaryGreen,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Appointment details confirmed!',
+                    ),
+                  ),
+                );
+
+                // TODO: Save appointment to Firebase.
+              },
+              child: const Text('Confirm'),
+            ),
+          ],
+        );
+      },
     );
   }
+
+  // --------------------------------------------------
+  // MAIN SCREEN
+  // --------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -226,79 +322,85 @@ class _bookingappointmentState extends State<bookingappointment> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(color: primaryGreen),
+        iconTheme: const IconThemeData(
+          color: primaryGreen,
+        ),
       ),
+
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Custom Inline Calendar (Image 2)
-              _buildInlineCalendar(),
+              buildInlineCalendar(),
 
               const SizedBox(height: 24),
-              const Divider(height: 1, color: Color(0xFFE5E7EB)),
+              const Divider(color: Color(0xFFE5E7EB)),
               const SizedBox(height: 20),
 
-              // 2. Date, From Time, To Time Summary List (Image 1 Top)
-              _buildStatusRow(
+              buildStatusRow(
                 icon: Icons.calendar_today,
                 iconColor: primaryGreen,
                 label: 'Date',
                 value: formatDate(selectedDate),
                 valueColor: primaryGreen,
               ),
+
               const SizedBox(height: 18),
-              _buildStatusRow(
+
+              buildStatusRow(
                 icon: Icons.access_time_filled,
                 iconColor: primaryGreen,
                 label: 'From Time',
                 value: formatTime12Hour(fromTime),
                 valueColor: primaryGreen,
-                onTap: () => _switchTimeTarget(true),
+                onTap: () => switchTimeTarget(true),
               ),
+
               const SizedBox(height: 18),
-              _buildStatusRow(
+
+              buildStatusRow(
                 icon: Icons.access_time_filled,
                 iconColor: accentRed,
                 label: 'To Time',
                 value: formatTime12Hour(toTime),
                 valueColor: accentRed,
-                onTap: () => _switchTimeTarget(false),
+                onTap: () => switchTimeTarget(false),
               ),
 
               const SizedBox(height: 24),
 
-              // 3. Pill Toggle Buttons: From Time / To Time (Image 1 Middle)
+              // Time selection buttons
               Row(
                 children: [
                   Expanded(
-                    child: _buildTogglePill(
+                    child: buildTogglePill(
                       label: 'From Time',
                       isActive: isSelectingFrom,
-                      onTap: () => _switchTimeTarget(true),
+                      onTap: () => switchTimeTarget(true),
                     ),
                   ),
+
                   const SizedBox(width: 12),
+
                   Expanded(
-                    child: _buildTogglePill(
+                    child: buildTogglePill(
                       label: 'To Time',
                       isActive: !isSelectingFrom,
-                      onTap: () => _switchTimeTarget(false),
+                      onTap: () => switchTimeTarget(false),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
-              // 4. Custom 3-Column Scroll Wheel Time Picker (Image 1 Bottom)
-              _buildWheelTimePicker(),
+              // Improved time picker
+              buildWheelTimePicker(),
 
               const SizedBox(height: 28),
 
-              // 5. Additional Note
               const Text(
                 'Additional Note',
                 style: TextStyle(
@@ -307,7 +409,9 @@ class _bookingappointmentState extends State<bookingappointment> {
                   color: Colors.black87,
                 ),
               ),
+
               const SizedBox(height: 12),
+
               TextField(
                 controller: noteController,
                 maxLines: 4,
@@ -319,7 +423,10 @@ class _bookingappointmentState extends State<bookingappointment> {
                   fillColor: lightGrey,
                   prefixIcon: const Padding(
                     padding: EdgeInsets.only(bottom: 55),
-                    child: Icon(Icons.edit_note, color: primaryGreen),
+                    child: Icon(
+                      Icons.edit_note,
+                      color: primaryGreen,
+                    ),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -330,7 +437,6 @@ class _bookingappointmentState extends State<bookingappointment> {
 
               const SizedBox(height: 20),
 
-              // 6. Confirm Button
               SizedBox(
                 width: double.infinity,
                 height: 52,
@@ -353,6 +459,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 20),
             ],
           ),
@@ -361,46 +468,64 @@ class _bookingappointmentState extends State<bookingappointment> {
     );
   }
 
-  /// Inline Monthly Calendar matching the second screenshot
-  Widget _buildInlineCalendar() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final maxDate = today.add(const Duration(days: 90));
+  // --------------------------------------------------
+  // INLINE CALENDAR
+  // --------------------------------------------------
 
-    final daysInMonth =
-    DateUtils.getDaysInMonth(focusedMonth.year, focusedMonth.month);
-    final firstWeekday =
-        DateTime(focusedMonth.year, focusedMonth.month, 1).weekday; // Mon = 1
+  Widget buildInlineCalendar() {
+    final now = DateTime.now();
+
+    final today = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    );
+
+    final maxDate = today.add(
+      const Duration(days: 90),
+    );
+
+    final daysInMonth = DateUtils.getDaysInMonth(
+      focusedMonth.year,
+      focusedMonth.month,
+    );
+
+    final firstWeekday = DateTime(
+      focusedMonth.year,
+      focusedMonth.month,
+      1,
+    ).weekday;
+
     final leadingEmptyCells = firstWeekday - 1;
 
-    final canGoPrev = focusedMonth.year > today.year ||
-        (focusedMonth.year == today.year && focusedMonth.month > today.month);
-    final canGoNext = focusedMonth.year < maxDate.year ||
-        (focusedMonth.year == maxDate.year &&
-            focusedMonth.month < maxDate.month);
+    final canGoPrev =
+        focusedMonth.year > today.year ||
+            (focusedMonth.year == today.year &&
+                focusedMonth.month > today.month);
+
+    final canGoNext =
+        focusedMonth.year < maxDate.year ||
+            (focusedMonth.year == maxDate.year &&
+                focusedMonth.month < maxDate.month);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Month Header + Chevrons
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              '${_monthNames[focusedMonth.month - 1]} ${focusedMonth.year}',
+              '${monthNames[focusedMonth.month - 1]} ${focusedMonth.year}',
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
             ),
+
             Row(
               children: [
                 IconButton(
-                  icon: Icon(
-                    Icons.chevron_left,
-                    color: canGoPrev ? primaryGreen : Colors.grey.shade300,
-                  ),
                   onPressed: canGoPrev
                       ? () {
                     setState(() {
@@ -412,12 +537,11 @@ class _bookingappointmentState extends State<bookingappointment> {
                     });
                   }
                       : null,
+                  icon: const Icon(Icons.chevron_left),
+                  color: primaryGreen,
                 ),
+
                 IconButton(
-                  icon: Icon(
-                    Icons.chevron_right,
-                    color: canGoNext ? primaryGreen : Colors.grey.shade300,
-                  ),
                   onPressed: canGoNext
                       ? () {
                     setState(() {
@@ -429,18 +553,19 @@ class _bookingappointmentState extends State<bookingappointment> {
                     });
                   }
                       : null,
+                  icon: const Icon(Icons.chevron_right),
+                  color: primaryGreen,
                 ),
               ],
             ),
           ],
         ),
+
         const SizedBox(height: 12),
 
-        // Weekday Labels (Mon - Sun)
         Row(
-          children: _weekDays
-              .map(
-                (day) => Expanded(
+          children: weekDays.map((day) {
+            return Expanded(
               child: Center(
                 child: Text(
                   day,
@@ -451,18 +576,18 @@ class _bookingappointmentState extends State<bookingappointment> {
                   ),
                 ),
               ),
-            ),
-          )
-              .toList(),
+            );
+          }).toList(),
         ),
+
         const SizedBox(height: 10),
 
-        // Calendar Day Grid
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: leadingEmptyCells + daysInMonth,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate:
+          const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
             mainAxisSpacing: 8,
             crossAxisSpacing: 4,
@@ -473,12 +598,19 @@ class _bookingappointmentState extends State<bookingappointment> {
             }
 
             final dayNumber = index - leadingEmptyCells + 1;
-            final cellDate =
-            DateTime(focusedMonth.year, focusedMonth.month, dayNumber);
 
-            final isSelected = DateUtils.isSameDay(cellDate, selectedDate);
+            final cellDate = DateTime(
+              focusedMonth.year,
+              focusedMonth.month,
+              dayNumber,
+            );
+
+            final isSelected =
+            DateUtils.isSameDay(cellDate, selectedDate);
+
             final isDisabled =
-                cellDate.isBefore(today) || cellDate.isAfter(maxDate);
+                cellDate.isBefore(today) ||
+                    cellDate.isAfter(maxDate);
 
             return GestureDetector(
               onTap: isDisabled
@@ -493,7 +625,9 @@ class _bookingappointmentState extends State<bookingappointment> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: isSelected ? primaryGreen : Colors.transparent,
+                    color: isSelected
+                        ? primaryGreen
+                        : Colors.transparent,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
@@ -501,8 +635,9 @@ class _bookingappointmentState extends State<bookingappointment> {
                     '$dayNumber',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight:
-                      isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       color: isSelected
                           ? Colors.white
                           : isDisabled
@@ -515,9 +650,9 @@ class _bookingappointmentState extends State<bookingappointment> {
             );
           },
         ),
+
         const SizedBox(height: 14),
 
-        // Selected Date Footer Text
         Text(
           'Selected Date: ${formatDate(selectedDate)}',
           style: const TextStyle(
@@ -530,8 +665,11 @@ class _bookingappointmentState extends State<bookingappointment> {
     );
   }
 
-  /// Vertical Status Row matching Date / From Time / To Time in Image 1
-  Widget _buildStatusRow({
+  // --------------------------------------------------
+  // STATUS ROW
+  // --------------------------------------------------
+
+  Widget buildStatusRow({
     required IconData icon,
     required Color iconColor,
     required String label,
@@ -544,8 +682,14 @@ class _bookingappointmentState extends State<bookingappointment> {
       borderRadius: BorderRadius.circular(8),
       child: Row(
         children: [
-          Icon(icon, color: iconColor, size: 28),
+          Icon(
+            icon,
+            color: iconColor,
+            size: 28,
+          ),
+
           const SizedBox(width: 16),
+
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -556,7 +700,9 @@ class _bookingappointmentState extends State<bookingappointment> {
                   color: Colors.black87,
                 ),
               ),
+
               const SizedBox(height: 2),
+
               Text(
                 value,
                 style: TextStyle(
@@ -572,8 +718,11 @@ class _bookingappointmentState extends State<bookingappointment> {
     );
   }
 
-  /// Pill Toggle Button matching From Time / To Time buttons in Image 1
-  Widget _buildTogglePill({
+  // --------------------------------------------------
+  // TOGGLE BUTTON
+  // --------------------------------------------------
+
+  Widget buildTogglePill({
     required String label,
     required bool isActive,
     required VoidCallback onTap,
@@ -604,74 +753,95 @@ class _bookingappointmentState extends State<bookingappointment> {
     );
   }
 
-  /// 3-Column Scroll Wheel Time Picker matching bottom of Image 1
-  Widget _buildWheelTimePicker() {
-    final activeTime = isSelectingFrom ? fromTime : toTime;
-    final activeHourIndex =
-        (activeTime.hourOfPeriod == 0 ? 12 : activeTime.hourOfPeriod) - 1;
-    final activeMinuteIndex = activeTime.minute;
-    final activePeriodIndex = activeTime.period == DayPeriod.am ? 0 : 1;
+  // --------------------------------------------------
+  // IMPROVED TIME PICKER
+  // --------------------------------------------------
 
-    return SizedBox(
+  Widget buildWheelTimePicker() {
+    final activeTime = isSelectingFrom ? fromTime : toTime;
+
+    final activeHourIndex =
+        (activeTime.hourOfPeriod == 0
+            ? 12
+            : activeTime.hourOfPeriod) -
+            1;
+
+    final activeMinuteIndex = activeTime.minute;
+
+    final activePeriodIndex =
+    activeTime.period == DayPeriod.am ? 0 : 1;
+
+    return Container(
       height: 150,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Grey highlight boxes behind the center row
+          // Highlight the actual center selection row.
           Positioned(
-            top: 0,
             left: 0,
             right: 0,
+            top: 53,
+            height: 44,
             child: Row(
               children: [
-                Expanded(child: _wheelHighlightBox()),
-                const SizedBox(
-                  width: 24,
-                  child: Center(
-                    child: Text(
-                      ':',
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black87,
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(child: _wheelHighlightBox()),
-                const SizedBox(width: 14),
-                Expanded(child: _wheelHighlightBox()),
+                Expanded(child: wheelHighlightBox()),
+
+                const SizedBox(width: 20),
+
+                Expanded(child: wheelHighlightBox()),
+
+                const SizedBox(width: 12),
+
+                Expanded(child: wheelHighlightBox()),
               ],
             ),
           ),
 
-          // Scrollable Wheels
           Row(
             children: [
-              // Hours (01 - 12)
+              // HOURS
               Expanded(
-                child: _buildSingleWheel(
-                  controller: _hourController,
+                child: buildSingleWheel(
+                  controller: hourController,
                   itemCount: 12,
                   selectedIndex: activeHourIndex,
-                  labelBuilder: (i) => (i + 1).toString().padLeft(2, '0'),
+                  labelBuilder: (i) =>
+                      (i + 1).toString().padLeft(2, '0'),
                 ),
               ),
-              const SizedBox(width: 24),
-              // Minutes (00 - 59)
+
+              const SizedBox(
+                width: 20,
+                child: Center(
+                  child: Text(
+                    ':',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ),
+              ),
+
+              // MINUTES
               Expanded(
-                child: _buildSingleWheel(
-                  controller: _minuteController,
+                child: buildSingleWheel(
+                  controller: minuteController,
                   itemCount: 60,
                   selectedIndex: activeMinuteIndex,
-                  labelBuilder: (i) => i.toString().padLeft(2, '0'),
+                  labelBuilder: (i) =>
+                      i.toString().padLeft(2, '0'),
                 ),
               ),
-              const SizedBox(width: 14),
-              // Period (AM / PM)
+
+              const SizedBox(width: 12),
+
+              // AM / PM
               Expanded(
-                child: _buildSingleWheel(
-                  controller: _periodController,
+                child: buildSingleWheel(
+                  controller: periodController,
                   itemCount: 2,
                   selectedIndex: activePeriodIndex,
                   labelBuilder: (i) => i == 0 ? 'AM' : 'PM',
@@ -684,9 +854,9 @@ class _bookingappointmentState extends State<bookingappointment> {
     );
   }
 
-  Widget _wheelHighlightBox() {
+  Widget wheelHighlightBox() {
     return Container(
-      height: 48,
+      height: 44,
       decoration: BoxDecoration(
         color: const Color(0xFFEBEBEB),
         borderRadius: BorderRadius.circular(10),
@@ -694,39 +864,43 @@ class _bookingappointmentState extends State<bookingappointment> {
     );
   }
 
-  Widget _buildSingleWheel({
+  // --------------------------------------------------
+  // SINGLE SCROLL WHEEL
+  // --------------------------------------------------
+
+  Widget buildSingleWheel({
     required FixedExtentScrollController controller,
     required int itemCount,
     required int selectedIndex,
     required String Function(int) labelBuilder,
   }) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ListWheelScrollView.useDelegate(
-        controller: controller,
-        itemExtent: 44,
-        perspective: 0.004,
-        diameterRatio: 1.6,
-        physics: const FixedExtentScrollPhysics(),
-        onSelectedItemChanged: (_) => _onWheelChanged(),
-        childDelegate: ListWheelChildBuilderDelegate(
-          childCount: itemCount,
-          builder: (context, index) {
-            final isSelected = index == selectedIndex;
-            return Container(
-              height: 44,
-              alignment: Alignment.center,
-              child: Text(
-                labelBuilder(index),
-                style: TextStyle(
-                  fontSize: isSelected ? 20 : 16,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.black : Colors.grey.shade500,
-                ),
+    return ListWheelScrollView.useDelegate(
+      controller: controller,
+      itemExtent: 44,
+      perspective: 0.003,
+      diameterRatio: 2.0,
+      squeeze: 1.1,
+      physics: const FixedExtentScrollPhysics(),
+      onSelectedItemChanged: onWheelChanged,
+      childDelegate: ListWheelChildBuilderDelegate(
+        childCount: itemCount,
+        builder: (context, index) {
+          final isSelected = index == selectedIndex;
+
+          return Center(
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 120),
+              style: TextStyle(
+                fontSize: isSelected ? 21 : 16,
+                fontWeight: FontWeight.bold,
+                color: isSelected
+                    ? Colors.black87
+                    : Colors.grey.shade500,
               ),
-            );
-          },
-        ),
+              child: Text(labelBuilder(index)),
+            ),
+          );
+        },
       ),
     );
   }
