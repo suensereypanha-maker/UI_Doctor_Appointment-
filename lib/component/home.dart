@@ -87,7 +87,7 @@ class _homeState extends State<home> {
 
                 Image.asset(
                   'assets/img/gdoctor.png',
-                  width: 150,
+                  width: 140,
                   fit: BoxFit.cover,
                 ),
               ],
