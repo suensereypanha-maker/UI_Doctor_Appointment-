@@ -18,39 +18,73 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
           PROJECT: ${{ github.event.repository.name }}
           USER: ${{ github.actor }}
           BRANCH: ${{ github.ref_name }}
-          COMMIT: ${{ github.event.head_commit.message  'Manual test' }}
+
+          COMMIT: ${{ github.event.head_commit.message || 'Manual test' }}
+          REPO_URL: ${{ github.event.repository.html_url }}
 
         run: |
           set -e
 
-          if [ -z "$BOT_TOKEN" ]  [ -z "$CHAT_ID" ]; then
+          # Clean secrets
+          BOT_TOKEN=$(printf '%s' "$BOT_TOKEN" | tr -d '[:space:]')
+          CHAT_ID=$(printf '%s' "$CHAT_ID" | tr -d '[:space:]')
+
+          # Check secrets
+          if [ -z "$BOT_TOKEN" ] || [ -z "$CHAT_ID" ]; then
             echo "Missing Telegram secrets!"
             exit 1
           fi
 
+          # Validate token format
+          if [[ ! "$BOT_TOKEN" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]]; then
+            echo "Invalid Telegram Bot Token format!"
+            exit 1
+          fi
+
+          # Validate Chat ID
+          if [[ ! "$CHAT_ID" =~ ^-?[0-9]+$ ]]; then
+            echo "Invalid Telegram Chat ID format!"
+            exit 1
+          fi
+
+          # Phnom Penh time
           TIME=$(TZ=Asia/Phnom_Penh date '+%A, %d %B %Y - %H:%M:%S')
 
-          TEXT="🚀 GitHub Push Notification
+          # Message
+          TEXT=$(cat <<EOF
+          🚀 GITHUB PUSH NOTIFICATION
 
+          ━━━━━━━━━━━━━━━━━
           📁 Project: ${PROJECT}
-
           👤 Developer: ${USER}
-
           🌿 Branch: ${BRANCH}
+          📅 Date: ${TIME}
+          ━━━━━━━━━━━━━━━━━
 
-          📅 Date & Time: ${TIME}
+          📝 Commit:
+          ${COMMIT}
 
-          📝 Commit: ${COMMIT}
+          🔗 Repository:
+          ${REPO_URL}
 
-          ✅ Status: PUSH RECEIVED"
+          ━━━━━━━━━━━━━━━━━
+          ✅ Status: PUSH RECEIVED
+          🤖 Bot: Git_Bot
+          EOF
+          )
 
+          # Telegram API URL
+          API_URL="https://api.telegram.org/bot${BOT_TOKEN}/sendMessage"
+
+          # Send notification
           curl --fail-with-body --silent --show-error \
-            -X POST \
-            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --request POST \
+            --url "$API_URL" \
             --data-urlencode "chat_id=${CHAT_ID}" \
             --data-urlencode "text=${TEXT}"
 
-          echo "Telegram notification sent!"
+          echo "Telegram notification sent successfully!"
