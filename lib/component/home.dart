@@ -1,4 +1,5 @@
 import 'package:assflutter/component/bookingappointment.dart';
+import 'package:assflutter/component/doctor.dart';
 import 'package:flutter/material.dart';
 
 class home extends StatefulWidget {
@@ -220,6 +221,9 @@ class _homeState extends State<home> {
                   onTap: () {
                     if(index ==0){
                       Navigator.push(context, MaterialPageRoute(builder: (context)=>const bookingappointment()));
+                    }
+                    if(index ==2){
+                      Navigator.push(context, MaterialPageRoute(builder: (context)=>const doctor()));
                     }
 
                   },
