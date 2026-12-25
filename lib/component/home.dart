@@ -322,7 +322,7 @@ class _homeState extends State<home> {
                   child: RichText(
                     overflow: TextOverflow.ellipsis,
                     text: TextSpan(
-                      style: DefaultTextStyle.of(context).style,
+                      style: const TextStyle(decoration: TextDecoration.none),
                       children: [
                         TextSpan(
                           text: '$currentCity\n',
@@ -330,11 +330,16 @@ class _homeState extends State<home> {
                             color: Colors.white,
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.none,
                           ),
                         ),
                         TextSpan(
                           text: currentAddress,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            decoration: TextDecoration.none,
+                          ),
                         ),
                       ],
                     ),
