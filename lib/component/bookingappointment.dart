@@ -1,12 +1,13 @@
-
 import 'package:flutter/material.dart';
+import 'package:assflutter/data/dummy_data.dart';
 
 class bookingappointment extends StatefulWidget {
-  const bookingappointment({super.key});
+  final Map<String, dynamic>? selectedDoctor;
+
+  const bookingappointment({super.key, this.selectedDoctor});
 
   @override
-  State<bookingappointment> createState() =>
-      _bookingappointmentState();
+  State<bookingappointment> createState() => _bookingappointmentState();
 }
 
 class _bookingappointmentState extends State<bookingappointment> {
@@ -84,9 +85,7 @@ class _bookingappointmentState extends State<bookingappointment> {
 
   String formatTime12Hour(TimeOfDay time) {
     final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-
     final minute = time.minute.toString().padLeft(2, '0');
-
     final period = time.period == DayPeriod.am ? 'AM' : 'PM';
 
     return '${hour.toString().padLeft(2, '0')}:$minute $period';
@@ -101,19 +100,14 @@ class _bookingappointmentState extends State<bookingappointment> {
   // --------------------------------------------------
 
   void syncWheelsToTime(
-      TimeOfDay time, {
-        bool animate = true,
-      }) {
-    final hourIndex =
-        (time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod) - 1;
-
+    TimeOfDay time, {
+    bool animate = true,
+  }) {
+    final hourIndex = (time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod) - 1;
     final minuteIndex = time.minute;
-
-    final periodIndex =
-    time.period == DayPeriod.am ? 0 : 1;
+    final periodIndex = time.period == DayPeriod.am ? 0 : 1;
 
     isSyncingWheels = true;
-
     final currentVersion = ++syncVersion;
 
     if (animate) {
@@ -137,22 +131,18 @@ class _bookingappointmentState extends State<bookingappointment> {
 
       Future.delayed(const Duration(milliseconds: 350), () {
         if (!mounted || currentVersion != syncVersion) return;
-
         isSyncingWheels = false;
       });
     } else {
       if (hourController.hasClients) {
         hourController.jumpToItem(hourIndex);
       }
-
       if (minuteController.hasClients) {
         minuteController.jumpToItem(minuteIndex);
       }
-
       if (periodController.hasClients) {
         periodController.jumpToItem(periodIndex);
       }
-
       isSyncingWheels = false;
     }
   }
@@ -160,13 +150,10 @@ class _bookingappointmentState extends State<bookingappointment> {
   // Convert wheel positions into TimeOfDay.
   TimeOfDay getTimeFromWheels() {
     final hour12 = (hourController.selectedItem % 12) + 1;
-
     final minute = minuteController.selectedItem % 60;
-
     final isPm = periodController.selectedItem % 2 == 1;
 
     int hour24;
-
     if (isPm) {
       hour24 = hour12 == 12 ? 12 : hour12 + 12;
     } else {
@@ -209,7 +196,6 @@ class _bookingappointmentState extends State<bookingappointment> {
     });
 
     final selectedTime = selectFrom ? fromTime : toTime;
-
     syncWheelsToTime(selectedTime);
   }
 
@@ -233,23 +219,13 @@ class _bookingappointmentState extends State<bookingappointment> {
       return;
     }
 
-    if (selectedDate.isBefore(
-      DateTime.now().subtract(
-        Duration(
-          hours: TimeOfDay.now().hour,
-          minutes: TimeOfDay.now().minute,
-        ),
-      ),
-    )) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select a valid date.'),
-        ),
-      );
-      return;
-    }
-
     final note = noteController.text.trim();
+    final docName = widget.selectedDoctor?['name'] ?? 'Dr. John Smith';
+    final docSpec = widget.selectedDoctor?['specialization'] ?? 'Cardiologist';
+    final docImage = widget.selectedDoctor?['image'] ??
+        'https://randomuser.me/api/portraits/men/32.jpg';
+    final docFee = widget.selectedDoctor?['price'] ?? 25;
+    final docDept = widget.selectedDoctor?['departmentName'] ?? 'Cardiology';
 
     showDialog(
       context: context,
@@ -263,10 +239,12 @@ class _bookingappointmentState extends State<bookingappointment> {
             ),
           ),
           content: Text(
+            'Doctor: $docName ($docSpec)\n'
             'Date: ${formatDate(selectedDate)}\n'
-                'From: ${formatTime12Hour(fromTime)}\n'
-                'To: ${formatTime12Hour(toTime)}\n'
-                'Note: ${note.isEmpty ? "No note" : note}',
+            'From: ${formatTime12Hour(fromTime)}\n'
+            'To: ${formatTime12Hour(toTime)}\n'
+            'Fee: \$$docFee\n'
+            'Note: ${note.isEmpty ? "No note" : note}',
           ),
           actions: [
             TextButton(
@@ -283,15 +261,41 @@ class _bookingappointmentState extends State<bookingappointment> {
               onPressed: () {
                 Navigator.pop(dialogContext);
 
+                // Add new appointment to dummy data store
+                DummyData.addAppointment({
+                  'id': DateTime.now().millisecondsSinceEpoch,
+                  'doctorName': docName,
+                  'doctorSpecialization': docSpec,
+                  'doctorImage': docImage,
+                  'date': formatDate(selectedDate),
+                  'fromTime': formatTime12Hour(fromTime),
+                  'toTime': formatTime12Hour(toTime),
+                  'shift': fromTime.hour < 12 ? 'Morning' : (fromTime.hour < 17 ? 'Afternoon' : 'Evening'),
+                  'status': 'Upcoming',
+                  'note': note,
+                  'fee': docFee,
+                  'department': docDept,
+                });
+
+                // Add notification
+                DummyData.notifications.insert(0, {
+                  'id': DateTime.now().millisecondsSinceEpoch,
+                  'title': 'Appointment Booked',
+                  'message': 'Your appointment with $docName is booked for ${formatDate(selectedDate)} at ${formatTime12Hour(fromTime)}.',
+                  'time': 'Just now',
+                  'isRead': false,
+                  'type': 'appointment',
+                  'icon': Icons.calendar_month,
+                });
+
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Appointment details confirmed!',
-                    ),
+                  SnackBar(
+                    content: Text('Appointment with $docName confirmed!'),
+                    backgroundColor: primaryGreen,
                   ),
                 );
 
-                // TODO: Save appointment to Firebase.
+                Navigator.pop(context);
               },
               child: const Text('Confirm'),
             ),
@@ -307,9 +311,10 @@ class _bookingappointmentState extends State<bookingappointment> {
 
   @override
   Widget build(BuildContext context) {
+    final doc = widget.selectedDoctor;
+
     return Scaffold(
       backgroundColor: Colors.white,
-
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -326,13 +331,73 @@ class _bookingappointmentState extends State<bookingappointment> {
           color: primaryGreen,
         ),
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Selected Doctor Header Card if passed
+              if (doc != null) ...[
+                Card(
+                  elevation: 1.5,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: Image.network(
+                            doc['image'],
+                            width: 60,
+                            height: 60,
+                            fit: BoxFit.cover,
+                            errorBuilder: (c, e, s) =>
+                                const Icon(Icons.person, size: 50),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                doc['name'],
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Text(
+                                doc['specialization'],
+                                style: const TextStyle(
+                                  color: primaryGreen,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Consultation Fee: \$${doc['price']}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade700,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
               buildInlineCalendar(),
 
               const SizedBox(height: 24),
@@ -381,9 +446,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                       onTap: () => switchTimeTarget(true),
                     ),
                   ),
-
                   const SizedBox(width: 12),
-
                   Expanded(
                     child: buildTogglePill(
                       label: 'To Time',
@@ -418,7 +481,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                 maxLength: 500,
                 decoration: InputDecoration(
                   hintText:
-                  'Describe your symptoms or tell the doctor something...',
+                      'Describe your symptoms or tell the doctor something...',
                   filled: true,
                   fillColor: lightGrey,
                   prefixIcon: const Padding(
@@ -498,15 +561,11 @@ class _bookingappointmentState extends State<bookingappointment> {
 
     final leadingEmptyCells = firstWeekday - 1;
 
-    final canGoPrev =
-        focusedMonth.year > today.year ||
-            (focusedMonth.year == today.year &&
-                focusedMonth.month > today.month);
+    final canGoPrev = focusedMonth.year > today.year ||
+        (focusedMonth.year == today.year && focusedMonth.month > today.month);
 
-    final canGoNext =
-        focusedMonth.year < maxDate.year ||
-            (focusedMonth.year == maxDate.year &&
-                focusedMonth.month < maxDate.month);
+    final canGoNext = focusedMonth.year < maxDate.year ||
+        (focusedMonth.year == maxDate.year && focusedMonth.month < maxDate.month);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -522,36 +581,34 @@ class _bookingappointmentState extends State<bookingappointment> {
                 color: Colors.black87,
               ),
             ),
-
             Row(
               children: [
                 IconButton(
                   onPressed: canGoPrev
                       ? () {
-                    setState(() {
-                      focusedMonth = DateTime(
-                        focusedMonth.year,
-                        focusedMonth.month - 1,
-                        1,
-                      );
-                    });
-                  }
+                          setState(() {
+                            focusedMonth = DateTime(
+                              focusedMonth.year,
+                              focusedMonth.month - 1,
+                              1,
+                            );
+                          });
+                        }
                       : null,
                   icon: const Icon(Icons.chevron_left),
                   color: primaryGreen,
                 ),
-
                 IconButton(
                   onPressed: canGoNext
                       ? () {
-                    setState(() {
-                      focusedMonth = DateTime(
-                        focusedMonth.year,
-                        focusedMonth.month + 1,
-                        1,
-                      );
-                    });
-                  }
+                          setState(() {
+                            focusedMonth = DateTime(
+                              focusedMonth.year,
+                              focusedMonth.month + 1,
+                              1,
+                            );
+                          });
+                        }
                       : null,
                   icon: const Icon(Icons.chevron_right),
                   color: primaryGreen,
@@ -586,8 +643,7 @@ class _bookingappointmentState extends State<bookingappointment> {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: leadingEmptyCells + daysInMonth,
-          gridDelegate:
-          const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
             mainAxisSpacing: 8,
             crossAxisSpacing: 4,
@@ -605,29 +661,25 @@ class _bookingappointmentState extends State<bookingappointment> {
               dayNumber,
             );
 
-            final isSelected =
-            DateUtils.isSameDay(cellDate, selectedDate);
+            final isSelected = DateUtils.isSameDay(cellDate, selectedDate);
 
             final isDisabled =
-                cellDate.isBefore(today) ||
-                    cellDate.isAfter(maxDate);
+                cellDate.isBefore(today) || cellDate.isAfter(maxDate);
 
             return GestureDetector(
               onTap: isDisabled
                   ? null
                   : () {
-                setState(() {
-                  selectedDate = cellDate;
-                });
-              },
+                      setState(() {
+                        selectedDate = cellDate;
+                      });
+                    },
               child: Center(
                 child: Container(
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? primaryGreen
-                        : Colors.transparent,
+                    color: isSelected ? primaryGreen : Colors.transparent,
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
@@ -635,14 +687,13 @@ class _bookingappointmentState extends State<bookingappointment> {
                     '$dayNumber',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
+                      fontWeight:
+                          isSelected ? FontWeight.bold : FontWeight.normal,
                       color: isSelected
                           ? Colors.white
                           : isDisabled
-                          ? Colors.grey.shade400
-                          : Colors.black87,
+                              ? Colors.grey.shade400
+                              : Colors.black87,
                     ),
                   ),
                 ),
@@ -687,9 +738,7 @@ class _bookingappointmentState extends State<bookingappointment> {
             color: iconColor,
             size: 28,
           ),
-
           const SizedBox(width: 16),
-
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -700,9 +749,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                   color: Colors.black87,
                 ),
               ),
-
               const SizedBox(height: 2),
-
               Text(
                 value,
                 style: TextStyle(
@@ -761,15 +808,10 @@ class _bookingappointmentState extends State<bookingappointment> {
     final activeTime = isSelectingFrom ? fromTime : toTime;
 
     final activeHourIndex =
-        (activeTime.hourOfPeriod == 0
-            ? 12
-            : activeTime.hourOfPeriod) -
-            1;
+        (activeTime.hourOfPeriod == 0 ? 12 : activeTime.hourOfPeriod) - 1;
 
     final activeMinuteIndex = activeTime.minute;
-
-    final activePeriodIndex =
-    activeTime.period == DayPeriod.am ? 0 : 1;
+    final activePeriodIndex = activeTime.period == DayPeriod.am ? 0 : 1;
 
     return Container(
       height: 150,
@@ -786,13 +828,9 @@ class _bookingappointmentState extends State<bookingappointment> {
             child: Row(
               children: [
                 Expanded(child: wheelHighlightBox()),
-
                 const SizedBox(width: 20),
-
                 Expanded(child: wheelHighlightBox()),
-
                 const SizedBox(width: 12),
-
                 Expanded(child: wheelHighlightBox()),
               ],
             ),
@@ -806,11 +844,9 @@ class _bookingappointmentState extends State<bookingappointment> {
                   controller: hourController,
                   itemCount: 12,
                   selectedIndex: activeHourIndex,
-                  labelBuilder: (i) =>
-                      (i + 1).toString().padLeft(2, '0'),
+                  labelBuilder: (i) => (i + 1).toString().padLeft(2, '0'),
                 ),
               ),
-
               const SizedBox(
                 width: 20,
                 child: Center(
@@ -831,8 +867,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                   controller: minuteController,
                   itemCount: 60,
                   selectedIndex: activeMinuteIndex,
-                  labelBuilder: (i) =>
-                      i.toString().padLeft(2, '0'),
+                  labelBuilder: (i) => i.toString().padLeft(2, '0'),
                 ),
               ),
 
@@ -893,9 +928,7 @@ class _bookingappointmentState extends State<bookingappointment> {
               style: TextStyle(
                 fontSize: isSelected ? 21 : 16,
                 fontWeight: FontWeight.bold,
-                color: isSelected
-                    ? Colors.black87
-                    : Colors.grey.shade500,
+                color: isSelected ? Colors.black87 : Colors.grey.shade500,
               ),
               child: Text(labelBuilder(index)),
             ),

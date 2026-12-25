@@ -1,5 +1,6 @@
-
 import 'package:flutter/material.dart';
+import 'package:assflutter/component/bookingappointment.dart';
+import 'package:assflutter/data/dummy_data.dart';
 
 class doctor extends StatefulWidget {
   const doctor({super.key});
@@ -11,69 +12,14 @@ class doctor extends StatefulWidget {
 class _doctorState extends State<doctor> {
   static const Color primaryGreen = Color(0xFF1B5E20);
 
-  final TextEditingController searchController =
-  TextEditingController();
-
-  // Doctor data with network images
-  final List<Map<String, dynamic>> doctors = [
-    {
-      'id': 1,
-      'name': 'Dr. John Smith',
-      'specialization': 'Cardiologist',
-      'experience': '10 Years Experience',
-      'rating': 4.9,
-      'price': 25,
-      'image':
-      'https://randomuser.me/api/portraits/men/32.jpg',
-    },
-    {
-      'id': 2,
-      'name': 'Dr. Sarah Johnson',
-      'specialization': 'Dermatologist',
-      'experience': '8 Years Experience',
-      'rating': 4.8,
-      'price': 20,
-      'image':
-      'https://randomuser.me/api/portraits/women/44.jpg',
-    },
-    {
-      'id': 3,
-      'name': 'Dr. Michael Brown',
-      'specialization': 'Neurologist',
-      'experience': '12 Years Experience',
-      'rating': 4.7,
-      'price': 30,
-      'image':
-      'https://randomuser.me/api/portraits/men/46.jpg',
-    },
-    {
-      'id': 4,
-      'name': 'Dr. Emily Davis',
-      'specialization': 'Pediatrician',
-      'experience': '6 Years Experience',
-      'rating': 4.9,
-      'price': 15,
-      'image':
-      'https://randomuser.me/api/portraits/women/68.jpg',
-    },
-    {
-      'id': 5,
-      'name': 'Dr. David Wilson',
-      'specialization': 'Dentist',
-      'experience': '9 Years Experience',
-      'rating': 4.6,
-      'price': 18,
-      'image':
-      'https://randomuser.me/api/portraits/men/75.jpg',
-    },
-  ];
+  final TextEditingController searchController = TextEditingController();
 
   List<Map<String, dynamic>> filteredDoctors = [];
 
   @override
   void initState() {
     super.initState();
-    filteredDoctors = doctors;
+    filteredDoctors = DummyData.doctors;
   }
 
   @override
@@ -84,10 +30,9 @@ class _doctorState extends State<doctor> {
 
   void searchDoctor(String query) {
     setState(() {
-      filteredDoctors = doctors.where((doctor) {
-        final name = doctor['name'].toString().toLowerCase();
-        final specialization =
-        doctor['specialization'].toString().toLowerCase();
+      filteredDoctors = DummyData.doctors.where((doc) {
+        final name = doc['name'].toString().toLowerCase();
+        final specialization = doc['specialization'].toString().toLowerCase();
 
         return name.contains(query.toLowerCase()) ||
             specialization.contains(query.toLowerCase());
@@ -95,11 +40,160 @@ class _doctorState extends State<doctor> {
     });
   }
 
+  void openDoctorDetailModal(Map<String, dynamic> item) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.network(
+                      item['image'],
+                      width: 80,
+                      height: 90,
+                      fit: BoxFit.cover,
+                      errorBuilder: (c, e, s) => Container(
+                        width: 80,
+                        height: 90,
+                        color: Colors.grey.shade200,
+                        child: const Icon(Icons.person, size: 45),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item['name'],
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item['specialization'],
+                          style: const TextStyle(
+                            color: primaryGreen,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item['experience'],
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.star, size: 18, color: Colors.amber),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${item['rating']}',
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '\$${item['price']}',
+                              style: const TextStyle(
+                                color: primaryGreen,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24),
+              const Text(
+                'About Doctor',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                item['about'] ?? 'Professional medical specialist with extensive experience.',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 13, height: 1.4),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Icon(Icons.phone, color: primaryGreen, size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    item['phone'] ?? '+855 12 345 678',
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryGreen,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => bookingappointment(selectedDoctor: item),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    'Book Appointment Now',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -113,12 +207,10 @@ class _doctorState extends State<doctor> {
           ),
         ),
       ),
-
       body: SafeArea(
         child: Column(
           children: [
-
-            // Search
+            // Search Bar
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextField(
@@ -140,7 +232,7 @@ class _doctorState extends State<doctor> {
               ),
             ),
 
-            // Doctor count
+            // Doctor Count Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -166,23 +258,22 @@ class _doctorState extends State<doctor> {
 
             const SizedBox(height: 12),
 
-            // Doctor list
+            // Doctor List
             Expanded(
               child: filteredDoctors.isEmpty
                   ? const Center(
-                child: Text('No doctors found'),
-              )
+                      child: Text('No doctors found'),
+                    )
                   : ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                ),
-                itemCount: filteredDoctors.length,
-                itemBuilder: (context, index) {
-                  final item = filteredDoctors[index];
-
-                  return doctorCard(item);
-                },
-              ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                      ),
+                      itemCount: filteredDoctors.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredDoctors[index];
+                        return doctorCard(item);
+                      },
+                    ),
             ),
           ],
         ),
@@ -202,129 +293,113 @@ class _doctorState extends State<doctor> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
         ],
       ),
-
       child: Column(
         children: [
-
-          Row(
-            children: [
-              // Network image
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  item['image'],
-                  width: 90,
-                  height: 100,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: 90,
-                      height: 100,
-                      color: Colors.grey.shade200,
-                      child: const Icon(
-                        Icons.person,
-                        size: 45,
-                        color: Colors.grey,
-                      ),
-                    );
-                  },
+          InkWell(
+            onTap: () => openDoctorDetailModal(item),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    item['image'],
+                    width: 90,
+                    height: 100,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        width: 90,
+                        height: 100,
+                        color: Colors.grey.shade200,
+                        child: const Icon(
+                          Icons.person,
+                          size: 45,
+                          color: Colors.grey,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-
-              const SizedBox(width: 14),
-
-              // Doctor information
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    Text(
-                      item['name'],
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 5),
-
-                    Text(
-                      item['specialization'],
-                      style: const TextStyle(
-                        color: primaryGreen,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-
-                    const SizedBox(height: 7),
-
-                    Text(
-                      item['experience'],
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-
-                    const SizedBox(height: 7),
-
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.star,
-                          size: 17,
-                          color: Colors.orange,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item['name'],
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${item['rating']}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        item['specialization'],
+                        style: const TextStyle(
+                          color: primaryGreen,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        item['experience'],
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.star,
+                            size: 17,
+                            color: Colors.orange,
                           ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '\$${item['price']}',
-                          style: const TextStyle(
-                            color: primaryGreen,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
+                          const SizedBox(width: 4),
+                          Text(
+                            '${item['rating']}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
+                          const Spacer(),
+                          Text(
+                            '\$${item['price']}',
+                            style: const TextStyle(
+                              color: primaryGreen,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-
           const SizedBox(height: 12),
-
-          // Appointment button
           SizedBox(
             width: double.infinity,
             height: 42,
             child: ElevatedButton(
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Selected ${item['name']}',
-                    ),
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => bookingappointment(selectedDoctor: item),
                   ),
                 );
-
-                // TODO: Navigate to appointment booking page.
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryGreen,
