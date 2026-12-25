@@ -28,7 +28,8 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           selectedCategory == 'All' || record['category'] == selectedCategory;
       final title = (record['title'] ?? '').toString().toLowerCase();
       final doctor = (record['doctorName'] ?? '').toString().toLowerCase();
-      final matchesSearch = title.contains(searchQuery.toLowerCase()) ||
+      final matchesSearch =
+          title.contains(searchQuery.toLowerCase()) ||
           doctor.contains(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     }).toList();
@@ -112,9 +113,17 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                         labelText: AppTranslate.of(context, 'category'),
                         border: const OutlineInputBorder(),
                       ),
-                      items: ['Lab Report', 'Prescription', 'Doctor Note', 'X-Ray']
-                          .map((c) => DropdownMenuItem(value: c, child: Text(AppTranslate.categoryLabel(context, c))))
-                          .toList(),
+                      items:
+                          ['Lab Report', 'Prescription', 'Doctor Note', 'X-Ray']
+                              .map(
+                                (c) => DropdownMenuItem(
+                                  value: c,
+                                  child: Text(
+                                    AppTranslate.categoryLabel(context, c),
+                                  ),
+                                ),
+                              )
+                              .toList(),
                       onChanged: (val) {
                         if (val != null) {
                           setModalState(() {
@@ -127,7 +136,10 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                     TextField(
                       controller: doctorCtrl,
                       decoration: InputDecoration(
-                        labelText: AppTranslate.of(context, 'doctor_clinic_name'),
+                        labelText: AppTranslate.of(
+                          context,
+                          'doctor_clinic_name',
+                        ),
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -199,7 +211,10 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(
           record['title'] ?? AppTranslate.of(ctx, 'medical_records'),
-          style: const TextStyle(color: primaryGreen, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: primaryGreen,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -207,13 +222,18 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
           children: [
             Text('${AppTranslate.of(ctx, 'doctor')}: ${record['doctorName']}'),
             const SizedBox(height: 4),
-            Text('${AppTranslate.of(ctx, 'category')}: ${AppTranslate.categoryLabel(ctx, record['category'] ?? '')}'),
+            Text(
+              '${AppTranslate.of(ctx, 'category')}: ${AppTranslate.categoryLabel(ctx, record['category'] ?? '')}',
+            ),
             const SizedBox(height: 4),
             Text('${AppTranslate.of(ctx, 'date')}: ${record['date']}'),
             const SizedBox(height: 4),
             Text('${AppTranslate.of(ctx, 'file_size')}: ${record['fileSize']}'),
             const Divider(height: 20),
-            Text('${AppTranslate.of(ctx, 'notes')}:', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(
+              '${AppTranslate.of(ctx, 'notes')}:',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 4),
             Text(
               record['notes'] ?? AppTranslate.of(ctx, 'no_additional_notes'),
@@ -235,7 +255,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('${AppTranslate.tr('downloading')} ${record['title']}...'),
+                  content: Text(
+                    '${AppTranslate.tr('downloading')} ${record['title']}...',
+                  ),
                   backgroundColor: primaryGreen,
                 ),
               );
@@ -270,7 +292,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 DummyData.deleteMedicalRecord(id);
               });
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(AppTranslate.tr('medical_record_deleted'))),
+                SnackBar(
+                  content: Text(AppTranslate.tr('medical_record_deleted')),
+                ),
               );
             },
             child: Text(AppTranslate.of(ctx, 'delete')),
@@ -283,12 +307,18 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
   @override
   Widget build(BuildContext context) {
     final list = filteredRecords;
-    final categories = ['All', 'Lab Report', 'Prescription', 'Doctor Note', 'X-Ray'];
+    final categories = [
+      'All',
+      'Lab Report',
+      'Prescription',
+      'Doctor Note',
+      'X-Ray',
+    ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -307,7 +337,10 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         icon: const Icon(Icons.add, color: Colors.white),
         label: Text(
           AppTranslate.of(context, 'add_record'),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -352,9 +385,11 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                       selectedColor: primaryGreen,
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : Colors.black87,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
-                      backgroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
                       onSelected: (selected) {
                         if (selected) {
                           setState(() {
@@ -377,11 +412,18 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.folder_open, size: 64, color: Colors.grey.shade400),
+                          Icon(
+                            Icons.folder_open,
+                            size: 64,
+                            color: Colors.grey.shade400,
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             AppTranslate.of(context, 'no_records_found'),
-                            style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 16,
+                            ),
                           ),
                         ],
                       ),
@@ -399,10 +441,14 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: ListTile(
-                            contentPadding:
-                                const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
                             leading: CircleAvatar(
-                              backgroundColor: primaryGreen.withValues(alpha: 0.15),
+                              backgroundColor: primaryGreen.withValues(
+                                alpha: 0.15,
+                              ),
                               child: Icon(
                                 getCategoryIcon(record['category'] ?? ''),
                                 color: primaryGreen,
@@ -410,7 +456,10 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                             ),
                             title: Text(
                               record['title'] ?? '',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -418,7 +467,10 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   '${record['doctorName']} • ${record['date']}',
-                                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade700,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
@@ -435,12 +487,17 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  icon: const Icon(Icons.remove_red_eye_outlined,
-                                      color: primaryGreen),
+                                  icon: const Icon(
+                                    Icons.remove_red_eye_outlined,
+                                    color: primaryGreen,
+                                  ),
                                   onPressed: () => viewRecordDetail(record),
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: Colors.red,
+                                  ),
                                   onPressed: () => deleteRecord(record['id']),
                                 ),
                               ],

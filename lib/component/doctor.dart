@@ -99,7 +99,10 @@ class _doctorState extends State<doctor> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          AppTranslate.specializationLabel(context, item['specialization']),
+                          AppTranslate.specializationLabel(
+                            context,
+                            item['specialization'],
+                          ),
                           style: const TextStyle(
                             color: primaryGreen,
                             fontSize: 14,
@@ -109,16 +112,25 @@ class _doctorState extends State<doctor> {
                         const SizedBox(height: 4),
                         Text(
                           item['experience'],
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            const Icon(Icons.star, size: 18, color: Colors.amber),
+                            const Icon(
+                              Icons.star,
+                              size: 18,
+                              color: Colors.amber,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               '${item['rating']}',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             const Spacer(),
                             Text(
@@ -139,12 +151,20 @@ class _doctorState extends State<doctor> {
               const Divider(height: 24),
               Text(
                 AppTranslate.of(context, 'about_doctor'),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
-                item['about'] ?? AppTranslate.of(context, 'default_about_doctor'),
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 13, height: 1.4),
+                item['about'] ??
+                    AppTranslate.of(context, 'default_about_doctor'),
+                style: TextStyle(
+                  color: Colors.grey.shade700,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 16),
               Row(
@@ -174,13 +194,17 @@ class _doctorState extends State<doctor> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => bookingappointment(selectedDoctor: item),
+                        builder: (context) =>
+                            bookingappointment(selectedDoctor: item),
                       ),
                     );
                   },
                   child: Text(
                     AppTranslate.of(context, 'book_appointment_now'),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ),
@@ -194,9 +218,9 @@ class _doctorState extends State<doctor> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         centerTitle: true,
         title: Text(
@@ -219,10 +243,7 @@ class _doctorState extends State<doctor> {
                 onChanged: searchDoctor,
                 decoration: InputDecoration(
                   hintText: AppTranslate.of(context, 'search_doctor_hint'),
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    color: primaryGreen,
-                  ),
+                  prefixIcon: const Icon(Icons.search, color: primaryGreen),
                   filled: true,
                   fillColor: const Color(0xFFF0F1F2),
                   border: OutlineInputBorder(
@@ -266,9 +287,7 @@ class _doctorState extends State<doctor> {
                       child: Text(AppTranslate.of(context, 'no_doctors_found')),
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemCount: filteredDoctors.length,
                       itemBuilder: (context, index) {
                         final item = filteredDoctors[index];
@@ -289,9 +308,7 @@ class _doctorState extends State<doctor> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.grey.shade200,
-        ),
+        border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -341,7 +358,10 @@ class _doctorState extends State<doctor> {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        AppTranslate.specializationLabel(context, item['specialization']),
+                        AppTranslate.specializationLabel(
+                          context,
+                          item['specialization'],
+                        ),
                         style: const TextStyle(
                           color: primaryGreen,
                           fontSize: 13,
@@ -398,7 +418,8 @@ class _doctorState extends State<doctor> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => bookingappointment(selectedDoctor: item),
+                    builder: (context) =>
+                        bookingappointment(selectedDoctor: item),
                   ),
                 );
               },
@@ -412,9 +433,7 @@ class _doctorState extends State<doctor> {
               ),
               child: Text(
                 AppTranslate.of(context, 'book_appointment'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           ),

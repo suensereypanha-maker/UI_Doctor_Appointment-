@@ -17,7 +17,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   List<Map<String, dynamic>> get filteredNotifications {
     return DummyData.notifications.where((n) {
       if (selectedFilter == 'Unread') return n['isRead'] == false;
-      if (selectedFilter == 'Appointments') return n['type'] == 'appointment' || n['type'] == 'reminder';
+      if (selectedFilter == 'Appointments')
+        return n['type'] == 'appointment' || n['type'] == 'reminder';
       if (selectedFilter == 'System') return n['type'] == 'system';
       return true;
     }).toList();
@@ -29,9 +30,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         n['isRead'] = true;
       }
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppTranslate.tr('all_marked_read'))),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(AppTranslate.tr('all_marked_read'))));
   }
 
   void clearAll() {
@@ -68,9 +69,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final list = filteredNotifications;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -94,7 +95,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   value: 'read',
                   child: Row(
                     children: [
-                      const Icon(Icons.mark_chat_read, color: primaryGreen, size: 18),
+                      const Icon(
+                        Icons.mark_chat_read,
+                        color: primaryGreen,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Text(AppTranslate.of(ctx, 'mark_all_read')),
                     ],
@@ -104,7 +109,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   value: 'clear',
                   child: Row(
                     children: [
-                      const Icon(Icons.delete_sweep, color: Colors.red, size: 18),
+                      const Icon(
+                        Icons.delete_sweep,
+                        color: Colors.red,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Text(AppTranslate.of(ctx, 'clear_all')),
                     ],
@@ -123,19 +132,25 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
-                  children: ['All', 'Unread', 'Appointments', 'System'].map((filter) {
+                  children: ['All', 'Unread', 'Appointments', 'System'].map((
+                    filter,
+                  ) {
                     final isSelected = selectedFilter == filter;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8.0),
                       child: ChoiceChip(
-                        label: Text(AppTranslate.notificationFilterLabel(context, filter)),
+                        label: Text(
+                          AppTranslate.notificationFilterLabel(context, filter),
+                        ),
                         selected: isSelected,
                         selectedColor: primaryGreen,
                         labelStyle: TextStyle(
                           color: isSelected ? Colors.white : Colors.black87,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
-                        backgroundColor: Colors.white,
+                        backgroundColor: Theme.of(context).colorScheme.surface,
                         onSelected: (selected) {
                           if (selected) {
                             setState(() {
@@ -156,12 +171,18 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.notifications_off_outlined,
-                              size: 64, color: Colors.grey.shade400),
+                          Icon(
+                            Icons.notifications_off_outlined,
+                            size: 64,
+                            color: Colors.grey.shade400,
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             AppTranslate.of(context, 'no_notifications'),
-                            style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 16,
+                            ),
                           ),
                         ],
                       ),
@@ -176,22 +197,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         return Card(
                           elevation: isRead ? 0.5 : 2,
                           margin: const EdgeInsets.only(bottom: 10),
-                          color: isRead ? Colors.white : Colors.green.shade50.withValues(alpha: 0.5),
+                          color: isRead
+                              ? Colors.white
+                              : Colors.green.shade50.withValues(alpha: 0.5),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                             side: BorderSide(
-                              color: isRead ? Colors.grey.shade200 : primaryGreen.withValues(alpha: 0.3),
+                              color: isRead
+                                  ? Colors.grey.shade200
+                                  : primaryGreen.withValues(alpha: 0.3),
                             ),
                           ),
                           child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
                             leading: CircleAvatar(
                               backgroundColor: isRead
                                   ? Colors.grey.shade200
                                   : primaryGreen.withValues(alpha: 0.15),
                               child: Icon(
-                                item['icon'] as IconData? ?? Icons.notifications,
-                                color: isRead ? Colors.grey.shade600 : primaryGreen,
+                                item['icon'] as IconData? ??
+                                    Icons.notifications,
+                                color: isRead
+                                    ? Colors.grey.shade600
+                                    : primaryGreen,
                               ),
                             ),
                             title: Row(
@@ -200,7 +231,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                                   child: Text(
                                     item['title'] ?? '',
                                     style: TextStyle(
-                                      fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
+                                      fontWeight: isRead
+                                          ? FontWeight.w600
+                                          : FontWeight.bold,
                                       fontSize: 15,
                                     ),
                                   ),

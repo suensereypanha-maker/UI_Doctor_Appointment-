@@ -15,16 +15,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void openEditProfileDialog() {
     final nameCtrl = TextEditingController(text: DummyData.userProfile['name']);
-    final emailCtrl = TextEditingController(text: DummyData.userProfile['email']);
-    final phoneCtrl = TextEditingController(text: DummyData.userProfile['phone']);
-    final addressCtrl = TextEditingController(text: DummyData.userProfile['address']);
+    final emailCtrl = TextEditingController(
+      text: DummyData.userProfile['email'],
+    );
+    final phoneCtrl = TextEditingController(
+      text: DummyData.userProfile['phone'],
+    );
+    final addressCtrl = TextEditingController(
+      text: DummyData.userProfile['address'],
+    );
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
           AppTranslate.of(ctx, 'edit_profile'),
-          style: const TextStyle(color: primaryGreen, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: primaryGreen,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -32,19 +41,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'full_name')),
+                decoration: InputDecoration(
+                  labelText: AppTranslate.of(ctx, 'full_name'),
+                ),
               ),
               TextField(
                 controller: emailCtrl,
-                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'email_address')),
+                decoration: InputDecoration(
+                  labelText: AppTranslate.of(ctx, 'email_address'),
+                ),
               ),
               TextField(
                 controller: phoneCtrl,
-                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'phone_number')),
+                decoration: InputDecoration(
+                  labelText: AppTranslate.of(ctx, 'phone_number'),
+                ),
               ),
               TextField(
                 controller: addressCtrl,
-                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'address')),
+                decoration: InputDecoration(
+                  labelText: AppTranslate.of(ctx, 'address'),
+                ),
               ),
             ],
           ),
@@ -114,14 +131,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final profile = DummyData.userProfile;
     final totalApp = DummyData.appointments.length;
-    final completedApp =
-        DummyData.appointments.where((a) => a['status'] == 'Completed').length;
+    final completedApp = DummyData.appointments
+        .where((a) => a['status'] == 'Completed')
+        .length;
     final recordsCount = DummyData.medicalRecords.length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -152,7 +170,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const CircleAvatar(
                         radius: 35,
                         backgroundColor: primaryGreen,
-                        child: Icon(Icons.person, size: 40, color: Colors.white),
+                        child: Icon(
+                          Icons.person,
+                          size: 40,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -171,7 +193,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: Colors.red.shade100,
                                     borderRadius: BorderRadius.circular(6),
@@ -260,24 +284,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.person_outline, color: primaryGreen),
+                      leading: const Icon(
+                        Icons.person_outline,
+                        color: primaryGreen,
+                      ),
                       title: Text(AppTranslate.of(context, 'personal_details')),
-                      subtitle: Text(AppTranslate.of(context, 'personal_details_sub')),
+                      subtitle: Text(
+                        AppTranslate.of(context, 'personal_details_sub'),
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: openEditProfileDialog,
                     ),
                     const Divider(height: 1, indent: 50),
                     ListTile(
-                      leading:
-                          const Icon(Icons.medical_information_outlined, color: primaryGreen),
+                      leading: const Icon(
+                        Icons.medical_information_outlined,
+                        color: primaryGreen,
+                      ),
                       title: Text(AppTranslate.of(context, 'medical_history')),
-                      subtitle: Text(AppTranslate.of(context, 'medical_history_sub')),
+                      subtitle: Text(
+                        AppTranslate.of(context, 'medical_history_sub'),
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         showDialog(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            title: Text(AppTranslate.of(ctx, 'medical_summary')),
+                            title: Text(
+                              AppTranslate.of(ctx, 'medical_summary'),
+                            ),
                             content: Text(
                               '${AppTranslate.of(ctx, 'blood_type')}: ${profile['bloodGroup']}\n'
                               '${AppTranslate.of(ctx, 'age')}: ${profile['age']} ${AppTranslate.of(ctx, 'years')}\n'
@@ -297,19 +332,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const Divider(height: 1, indent: 50),
                     ListTile(
-                      leading: const Icon(Icons.payment_outlined, color: primaryGreen),
+                      leading: const Icon(
+                        Icons.payment_outlined,
+                        color: primaryGreen,
+                      ),
                       title: Text(AppTranslate.of(context, 'payment_methods')),
-                      subtitle: Text(AppTranslate.of(context, 'payment_methods_sub')),
+                      subtitle: Text(
+                        AppTranslate.of(context, 'payment_methods_sub'),
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(AppTranslate.tr('payment_connected'))),
+                          SnackBar(
+                            content: Text(AppTranslate.tr('payment_connected')),
+                          ),
                         );
                       },
                     ),
                     const Divider(height: 1, indent: 50),
                     ListTile(
-                      leading: const Icon(Icons.settings_outlined, color: primaryGreen),
+                      leading: const Icon(
+                        Icons.settings_outlined,
+                        color: primaryGreen,
+                      ),
                       title: Text(AppTranslate.of(context, 'settings')),
                       subtitle: Text(AppTranslate.of(context, 'settings_sub')),
                       trailing: const Icon(Icons.chevron_right),
@@ -324,9 +369,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const Divider(height: 1, indent: 50),
                     ListTile(
-                      leading: const Icon(Icons.help_outline, color: primaryGreen),
+                      leading: const Icon(
+                        Icons.help_outline,
+                        color: primaryGreen,
+                      ),
                       title: Text(AppTranslate.of(context, 'help_support')),
-                      subtitle: Text(AppTranslate.of(context, 'help_support_sub')),
+                      subtitle: Text(
+                        AppTranslate.of(context, 'help_support_sub'),
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         showDialog(
@@ -389,9 +439,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     return Card(
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         child: Column(
@@ -409,10 +457,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 2),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
             ),
           ],
         ),

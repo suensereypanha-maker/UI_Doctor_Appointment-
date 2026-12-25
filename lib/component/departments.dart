@@ -15,7 +15,8 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
 
   void openDepartmentDoctors(Map<String, dynamic> dept) {
     final deptDoctors = DummyData.doctors.where((doc) {
-      return doc['departmentName'] == dept['name'] || doc['departmentId'] == dept['id'];
+      return doc['departmentName'] == dept['name'] ||
+          doc['departmentId'] == dept['id'];
     }).toList();
 
     showModalBottomSheet(
@@ -47,9 +48,12 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
               Row(
                 children: [
                   CircleAvatar(
-                    backgroundColor: (dept['color'] as Color? ?? primaryGreen).withValues(alpha: 0.15),
-                    child: Icon(dept['icon'] as IconData? ?? Icons.local_hospital,
-                        color: dept['color'] as Color? ?? primaryGreen),
+                    backgroundColor: (dept['color'] as Color? ?? primaryGreen)
+                        .withValues(alpha: 0.15),
+                    child: Icon(
+                      dept['icon'] as IconData? ?? Icons.local_hospital,
+                      color: dept['color'] as Color? ?? primaryGreen,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -78,7 +82,11 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
               const Divider(height: 24),
               Expanded(
                 child: deptDoctors.isEmpty
-                    ? Center(child: Text(AppTranslate.of(ctx, 'no_doctors_in_department')))
+                    ? Center(
+                        child: Text(
+                          AppTranslate.of(ctx, 'no_doctors_in_department'),
+                        ),
+                      )
                     : ListView.builder(
                         itemCount: deptDoctors.length,
                         itemBuilder: (context, index) {
@@ -98,27 +106,35 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                                   width: 50,
                                   height: 50,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (c, e, s) => const Icon(Icons.person, size: 40),
+                                  errorBuilder: (c, e, s) =>
+                                      const Icon(Icons.person, size: 40),
                                 ),
                               ),
                               title: Text(
                                 doc['name'],
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
-                              subtitle: Text('${doc['specialization']} • ${doc['experience']}'),
+                              subtitle: Text(
+                                '${doc['specialization']} • ${doc['experience']}',
+                              ),
                               trailing: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primaryGreen,
                                   foregroundColor: Colors.white,
                                   elevation: 0,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
                                 ),
                                 onPressed: () {
                                   Navigator.pop(ctx);
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const bookingappointment(),
+                                      builder: (context) =>
+                                          const bookingappointment(),
                                     ),
                                   );
                                 },
@@ -141,9 +157,9 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
     final depts = DummyData.departments;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -172,10 +188,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
               const SizedBox(height: 6),
               Text(
                 AppTranslate.of(context, 'select_department_subtitle'),
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -212,14 +225,18 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
-                                  dept['icon'] as IconData? ?? Icons.local_hospital,
+                                  dept['icon'] as IconData? ??
+                                      Icons.local_hospital,
                                   color: color,
                                   size: 28,
                                 ),
                               ),
                               const Spacer(),
                               Text(
-                                AppTranslate.departmentLabel(context, dept['name'] ?? ''),
+                                AppTranslate.departmentLabel(
+                                  context,
+                                  dept['name'] ?? '',
+                                ),
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,

@@ -44,9 +44,9 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
     final shifts = ['All', 'Morning', 'Afternoon', 'Evening', 'Night'];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -94,7 +94,9 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                         selectedColor: primaryGreen,
                         labelStyle: TextStyle(
                           color: isSelected ? Colors.white : Colors.black87,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                         backgroundColor: Colors.grey.shade100,
                         onSelected: (bool selected) {
@@ -119,7 +121,10 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                   ? Center(
                       child: Text(
                         AppTranslate.of(context, 'no_doctors_shift'),
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 15,
+                        ),
                       ),
                     )
                   : ListView.builder(
@@ -127,12 +132,17 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                       itemCount: doctorsList.length,
                       itemBuilder: (context, index) {
                         final doc = doctorsList[index];
-                        final docShifts = (doc['shifts'] as List<String>? ?? []);
-                        final availableDays = (doc['availableDays'] as List<String>? ?? []).join(', ');
+                        final docShifts =
+                            (doc['shifts'] as List<String>? ?? []);
+                        final availableDays =
+                            (doc['availableDays'] as List<String>? ?? []).join(
+                              ', ',
+                            );
 
                         final displaySlots = selectedShift == 'All'
                             ? shiftSlots['Morning']!
-                            : (shiftSlots[selectedShift] ?? shiftSlots['Morning']!);
+                            : (shiftSlots[selectedShift] ??
+                                  shiftSlots['Morning']!);
 
                         return Card(
                           elevation: 2,
@@ -161,7 +171,8 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             doc['name'],
@@ -171,7 +182,10 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                             ),
                                           ),
                                           Text(
-                                            AppTranslate.specializationLabel(context, doc['specialization']),
+                                            AppTranslate.specializationLabel(
+                                              context,
+                                              doc['specialization'],
+                                            ),
                                             style: const TextStyle(
                                               color: primaryGreen,
                                               fontSize: 13,
@@ -194,7 +208,11 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                 const Divider(height: 20),
                                 Row(
                                   children: [
-                                    const Icon(Icons.schedule, size: 16, color: primaryGreen),
+                                    const Icon(
+                                      Icons.schedule,
+                                      size: 16,
+                                      color: primaryGreen,
+                                    ),
                                     const SizedBox(width: 6),
                                     Text(
                                       '${AppTranslate.of(context, 'available_shifts')}: ${docShifts.map((s) => AppTranslate.shiftLabel(context, s)).join(', ')}',
@@ -220,8 +238,11 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                   runSpacing: 8,
                                   children: displaySlots.map((slot) {
                                     return ActionChip(
-                                      avatar: const Icon(Icons.add_alarm,
-                                          size: 14, color: primaryGreen),
+                                      avatar: const Icon(
+                                        Icons.add_alarm,
+                                        size: 14,
+                                        color: primaryGreen,
+                                      ),
                                       label: Text(slot),
                                       labelStyle: const TextStyle(
                                         color: primaryGreen,

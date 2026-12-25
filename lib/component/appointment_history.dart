@@ -18,7 +18,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
 
   List<Map<String, dynamic>> get historyAppointments {
     return DummyData.appointments.where((app) {
-      final isPast = app['status'] == 'Completed' || app['status'] == 'Cancelled';
+      final isPast =
+          app['status'] == 'Completed' || app['status'] == 'Cancelled';
       if (!isPast) return false;
       if (selectedFilter == 'All') return true;
       return app['status'] == selectedFilter;
@@ -35,7 +36,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text('${AppTranslate.of(context, 'review_doctor')} $doctorName'),
+              title: Text(
+                '${AppTranslate.of(context, 'review_doctor')} $doctorName',
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -100,9 +103,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
     final list = historyAppointments;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -132,9 +135,11 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                       selectedColor: primaryGreen,
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : Colors.black87,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
-                      backgroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
                       onSelected: (selected) {
                         if (selected) {
                           setState(() {
@@ -154,11 +159,18 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.history, size: 64, color: Colors.grey.shade400),
+                          Icon(
+                            Icons.history,
+                            size: 64,
+                            color: Colors.grey.shade400,
+                          ),
                           const SizedBox(height: 12),
                           Text(
                             AppTranslate.of(context, 'no_history_found'),
-                            style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 16,
+                            ),
                           ),
                         ],
                       ),
@@ -197,7 +209,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             item['doctorName'],
@@ -207,7 +220,10 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                             ),
                                           ),
                                           Text(
-                                            AppTranslate.specializationLabel(context, item['doctorSpecialization']),
+                                            AppTranslate.specializationLabel(
+                                              context,
+                                              item['doctorSpecialization'],
+                                            ),
                                             style: const TextStyle(
                                               color: primaryGreen,
                                               fontSize: 13,
@@ -226,7 +242,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                     ),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 4),
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: isCompleted
                                             ? Colors.blue.shade50
@@ -234,7 +252,10 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Text(
-                                        AppTranslate.statusLabel(context, item['status']),
+                                        AppTranslate.statusLabel(
+                                          context,
+                                          item['status'],
+                                        ),
                                         style: TextStyle(
                                           color: isCompleted
                                               ? Colors.blue.shade800
@@ -259,13 +280,21 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                 ],
                                 const Divider(height: 20),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     if (isCompleted)
                                       TextButton.icon(
-                                        onPressed: () => showReviewDialog(item['doctorName']),
-                                        icon: const Icon(Icons.star_outline, size: 16),
-                                        label: Text(AppTranslate.of(context, 'review')),
+                                        onPressed: () => showReviewDialog(
+                                          item['doctorName'],
+                                        ),
+                                        icon: const Icon(
+                                          Icons.star_outline,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          AppTranslate.of(context, 'review'),
+                                        ),
                                       )
                                     else
                                       const SizedBox.shrink(),
@@ -285,7 +314,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                         );
                                       },
                                       icon: const Icon(Icons.repeat, size: 16),
-                                      label: Text(AppTranslate.of(context, 'rebook')),
+                                      label: Text(
+                                        AppTranslate.of(context, 'rebook'),
+                                      ),
                                     ),
                                   ],
                                 ),

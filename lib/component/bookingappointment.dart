@@ -36,13 +36,28 @@ class _bookingappointmentState extends State<bookingappointment> {
   final TextEditingController noteController = TextEditingController();
 
   static const List<String> monthNames = [
-    'January', 'February', 'March', 'April',
-    'May', 'June', 'July', 'August',
-    'September', 'October', 'November', 'December'
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ];
 
   static const List<String> weekDays = [
-    'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
   ];
 
   @override
@@ -100,10 +115,7 @@ class _bookingappointmentState extends State<bookingappointment> {
   // TIME WHEEL SYNCHRONIZATION
   // --------------------------------------------------
 
-  void syncWheelsToTime(
-    TimeOfDay time, {
-    bool animate = true,
-  }) {
+  void syncWheelsToTime(TimeOfDay time, {bool animate = true}) {
     final hourIndex = (time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod) - 1;
     final minuteIndex = time.minute;
     final periodIndex = time.period == DayPeriod.am ? 0 : 1;
@@ -161,10 +173,7 @@ class _bookingappointmentState extends State<bookingappointment> {
       hour24 = hour12 == 12 ? 0 : hour12;
     }
 
-    return TimeOfDay(
-      hour: hour24,
-      minute: minute,
-    );
+    return TimeOfDay(hour: hour24, minute: minute);
   }
 
   // Called when the user scrolls any wheel.
@@ -211,9 +220,7 @@ class _bookingappointmentState extends State<bookingappointment> {
     if (toMinutes <= fromMinutes) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            AppTranslate.tr('end_time_error'),
-          ),
+          content: Text(AppTranslate.tr('end_time_error')),
           backgroundColor: accentRed,
         ),
       );
@@ -223,7 +230,8 @@ class _bookingappointmentState extends State<bookingappointment> {
     final note = noteController.text.trim();
     final docName = widget.selectedDoctor?['name'] ?? 'Dr. John Smith';
     final docSpec = widget.selectedDoctor?['specialization'] ?? 'Cardiologist';
-    final docImage = widget.selectedDoctor?['image'] ??
+    final docImage =
+        widget.selectedDoctor?['image'] ??
         'https://randomuser.me/api/portraits/men/32.jpg';
     final docFee = widget.selectedDoctor?['price'] ?? 25;
     final docDept = widget.selectedDoctor?['departmentName'] ?? 'Cardiology';
@@ -271,7 +279,9 @@ class _bookingappointmentState extends State<bookingappointment> {
                   'date': formatDate(selectedDate),
                   'fromTime': formatTime12Hour(fromTime),
                   'toTime': formatTime12Hour(toTime),
-                  'shift': fromTime.hour < 12 ? 'Morning' : (fromTime.hour < 17 ? 'Afternoon' : 'Evening'),
+                  'shift': fromTime.hour < 12
+                      ? 'Morning'
+                      : (fromTime.hour < 17 ? 'Afternoon' : 'Evening'),
                   'status': 'Upcoming',
                   'note': note,
                   'fee': docFee,
@@ -282,7 +292,8 @@ class _bookingappointmentState extends State<bookingappointment> {
                 DummyData.notifications.insert(0, {
                   'id': DateTime.now().millisecondsSinceEpoch,
                   'title': 'Appointment Booked',
-                  'message': 'Your appointment with $docName is booked for ${formatDate(selectedDate)} at ${formatTime12Hour(fromTime)}.',
+                  'message':
+                      'Your appointment with $docName is booked for ${formatDate(selectedDate)} at ${formatTime12Hour(fromTime)}.',
                   'time': 'Just now',
                   'isRead': false,
                   'type': 'appointment',
@@ -291,7 +302,9 @@ class _bookingappointmentState extends State<bookingappointment> {
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('${AppTranslate.tr('appointment_confirmed_with')} $docName!'),
+                    content: Text(
+                      '${AppTranslate.tr('appointment_confirmed_with')} $docName!',
+                    ),
                     backgroundColor: primaryGreen,
                   ),
                 );
@@ -315,9 +328,9 @@ class _bookingappointmentState extends State<bookingappointment> {
     final doc = widget.selectedDoctor;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         centerTitle: true,
         title: Text(
@@ -328,9 +341,7 @@ class _bookingappointmentState extends State<bookingappointment> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(
-          color: primaryGreen,
-        ),
+        iconTheme: const IconThemeData(color: primaryGreen),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -373,7 +384,10 @@ class _bookingappointmentState extends State<bookingappointment> {
                                 ),
                               ),
                               Text(
-                                AppTranslate.specializationLabel(context, doc['specialization']),
+                                AppTranslate.specializationLabel(
+                                  context,
+                                  doc['specialization'],
+                                ),
                                 style: const TextStyle(
                                   color: primaryGreen,
                                   fontSize: 13,
@@ -486,10 +500,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                   fillColor: lightGrey,
                   prefixIcon: const Padding(
                     padding: EdgeInsets.only(bottom: 55),
-                    child: Icon(
-                      Icons.edit_note,
-                      color: primaryGreen,
-                    ),
+                    child: Icon(Icons.edit_note, color: primaryGreen),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -538,15 +549,9 @@ class _bookingappointmentState extends State<bookingappointment> {
   Widget buildInlineCalendar() {
     final now = DateTime.now();
 
-    final today = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    );
+    final today = DateTime(now.year, now.month, now.day);
 
-    final maxDate = today.add(
-      const Duration(days: 90),
-    );
+    final maxDate = today.add(const Duration(days: 90));
 
     final daysInMonth = DateUtils.getDaysInMonth(
       focusedMonth.year,
@@ -561,11 +566,14 @@ class _bookingappointmentState extends State<bookingappointment> {
 
     final leadingEmptyCells = firstWeekday - 1;
 
-    final canGoPrev = focusedMonth.year > today.year ||
+    final canGoPrev =
+        focusedMonth.year > today.year ||
         (focusedMonth.year == today.year && focusedMonth.month > today.month);
 
-    final canGoNext = focusedMonth.year < maxDate.year ||
-        (focusedMonth.year == maxDate.year && focusedMonth.month < maxDate.month);
+    final canGoNext =
+        focusedMonth.year < maxDate.year ||
+        (focusedMonth.year == maxDate.year &&
+            focusedMonth.month < maxDate.month);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -687,13 +695,14 @@ class _bookingappointmentState extends State<bookingappointment> {
                     '$dayNumber',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       color: isSelected
                           ? Colors.white
                           : isDisabled
-                              ? Colors.grey.shade400
-                              : Colors.black87,
+                          ? Colors.grey.shade400
+                          : Colors.black87,
                     ),
                   ),
                 ),
@@ -733,21 +742,14 @@ class _bookingappointmentState extends State<bookingappointment> {
       borderRadius: BorderRadius.circular(8),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: iconColor,
-            size: 28,
-          ),
+          Icon(icon, color: iconColor, size: 28),
           const SizedBox(width: 16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: Colors.black87,
-                ),
+                style: const TextStyle(fontSize: 13, color: Colors.black87),
               ),
               const SizedBox(height: 2),
               Text(
@@ -782,10 +784,7 @@ class _bookingappointmentState extends State<bookingappointment> {
         decoration: BoxDecoration(
           color: isActive ? primaryGreen : Colors.white,
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(
-            color: primaryGreen,
-            width: 1.4,
-          ),
+          border: Border.all(color: primaryGreen, width: 1.4),
         ),
         alignment: Alignment.center,
         child: Text(

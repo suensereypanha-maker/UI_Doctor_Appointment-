@@ -26,10 +26,12 @@ class _MyAppointmentsState extends State<MyAppointments> {
 
   List<Map<String, dynamic>> get filteredAppointments {
     return DummyData.appointments.where((app) {
-      final matchesFilter = selectedFilter == 'All' || app['status'] == selectedFilter;
+      final matchesFilter =
+          selectedFilter == 'All' || app['status'] == selectedFilter;
       final doctorName = (app['doctorName'] ?? '').toString().toLowerCase();
       final spec = (app['doctorSpecialization'] ?? '').toString().toLowerCase();
-      final matchesSearch = doctorName.contains(searchQuery.toLowerCase()) ||
+      final matchesSearch =
+          doctorName.contains(searchQuery.toLowerCase()) ||
           spec.contains(searchQuery.toLowerCase());
       return matchesFilter && matchesSearch;
     }).toList();
@@ -43,7 +45,9 @@ class _MyAppointmentsState extends State<MyAppointments> {
           AppTranslate.of(ctx, 'cancel_appointment'),
           style: const TextStyle(color: accentRed, fontWeight: FontWeight.bold),
         ),
-        content: Text('${AppTranslate.of(ctx, 'cancel_appointment_confirm')} $doctorName?'),
+        content: Text(
+          '${AppTranslate.of(ctx, 'cancel_appointment_confirm')} $doctorName?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -120,17 +124,14 @@ class _MyAppointmentsState extends State<MyAppointments> {
     final toStr = '${toHour.toString().padLeft(2, '0')}:$minute $period';
 
     setState(() {
-      DummyData.rescheduleAppointment(
-        app['id'],
-        formattedDate,
-        fromStr,
-        toStr,
-      );
+      DummyData.rescheduleAppointment(app['id'], formattedDate, fromStr, toStr);
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${AppTranslate.tr('rescheduled_to')} $formattedDate ($fromStr)'),
+        content: Text(
+          '${AppTranslate.tr('rescheduled_to')} $formattedDate ($fromStr)',
+        ),
         backgroundColor: primaryGreen,
       ),
     );
@@ -140,7 +141,10 @@ class _MyAppointmentsState extends State<MyAppointments> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppTranslate.of(ctx, 'delete_record'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          AppTranslate.of(ctx, 'delete_record'),
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         content: Text(AppTranslate.of(ctx, 'delete_appointment_confirm')),
         actions: [
           TextButton(
@@ -173,9 +177,9 @@ class _MyAppointmentsState extends State<MyAppointments> {
     final list = filteredAppointments;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -200,7 +204,10 @@ class _MyAppointmentsState extends State<MyAppointments> {
         icon: const Icon(Icons.add, color: Colors.white),
         label: Text(
           AppTranslate.of(context, 'book_new'),
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SafeArea(
@@ -217,7 +224,10 @@ class _MyAppointmentsState extends State<MyAppointments> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: AppTranslate.of(context, 'search_appointments_hint'),
+                  hintText: AppTranslate.of(
+                    context,
+                    'search_appointments_hint',
+                  ),
                   prefixIcon: const Icon(Icons.search, color: primaryGreen),
                   suffixIcon: searchQuery.isNotEmpty
                       ? IconButton(
@@ -250,7 +260,9 @@ class _MyAppointmentsState extends State<MyAppointments> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
-                children: ['All', 'Upcoming', 'Completed', 'Cancelled'].map((status) {
+                children: ['All', 'Upcoming', 'Completed', 'Cancelled'].map((
+                  status,
+                ) {
                   final isSelected = selectedFilter == status;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
@@ -260,9 +272,11 @@ class _MyAppointmentsState extends State<MyAppointments> {
                       selectedColor: primaryGreen,
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : Colors.black87,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
-                      backgroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
                       onSelected: (selected) {
                         if (selected) {
                           setState(() {
@@ -336,9 +350,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
     return Card(
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -396,7 +408,10 @@ class _MyAppointmentsState extends State<MyAppointments> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusBg,
                     borderRadius: BorderRadius.circular(20),
@@ -474,9 +489,13 @@ class _MyAppointmentsState extends State<MyAppointments> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: accentRed,
                       side: const BorderSide(color: accentRed),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                     ),
-                    onPressed: () => cancelAppointment(app['id'], app['doctorName']),
+                    onPressed: () =>
+                        cancelAppointment(app['id'], app['doctorName']),
                     icon: const Icon(Icons.close, size: 16),
                     label: Text(AppTranslate.of(context, 'cancel')),
                   ),
@@ -486,7 +505,10 @@ class _MyAppointmentsState extends State<MyAppointments> {
                       backgroundColor: primaryGreen,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                     ),
                     onPressed: () => rescheduleAppointment(app),
                     icon: const Icon(Icons.edit_calendar, size: 16),
@@ -508,7 +530,9 @@ class _MyAppointmentsState extends State<MyAppointments> {
                     onPressed: () async {
                       await Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const bookingappointment()),
+                        MaterialPageRoute(
+                          builder: (context) => const bookingappointment(),
+                        ),
                       );
                       setState(() {});
                     },

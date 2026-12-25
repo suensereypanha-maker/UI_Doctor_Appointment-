@@ -35,9 +35,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final list = filteredMessages;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0.5,
         centerTitle: true,
         title: Text(
@@ -82,7 +82,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   ? Center(
                       child: Text(
                         AppTranslate.of(context, 'no_conversations_found'),
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 16,
+                        ),
                       ),
                     )
                   : ListView.builder(
@@ -92,14 +95,19 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         final unread = chat['unreadCount'] ?? 0;
 
                         return Card(
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
                           elevation: 1,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: ListTile(
-                            contentPadding:
-                                const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
                             leading: Stack(
                               children: [
                                 ClipRRect(
@@ -122,7 +130,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                     decoration: BoxDecoration(
                                       color: Colors.green,
                                       shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 2),
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 2,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -153,7 +164,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                               children: [
                                 const SizedBox(height: 2),
                                 Text(
-                                  AppTranslate.specializationLabel(context, chat['doctorSpecialization']),
+                                  AppTranslate.specializationLabel(
+                                    context,
+                                    chat['doctorSpecialization'],
+                                  ),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: primaryGreen,
@@ -167,8 +181,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: unread > 0 ? Colors.black87 : Colors.grey.shade600,
-                                    fontWeight: unread > 0 ? FontWeight.bold : FontWeight.normal,
+                                    color: unread > 0
+                                        ? Colors.black87
+                                        : Colors.grey.shade600,
+                                    fontWeight: unread > 0
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
                                   ),
                                 ),
                               ],
@@ -189,7 +207,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                                       ),
                                     ),
                                   )
-                                : const Icon(Icons.chevron_right, color: Colors.grey),
+                                : const Icon(
+                                    Icons.chevron_right,
+                                    color: Colors.grey,
+                                  ),
                             onTap: () async {
                               setState(() {
                                 chat['unreadCount'] = 0;
@@ -197,7 +218,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                               await Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => ChatDetailScreen(chatData: chat),
+                                  builder: (context) =>
+                                      ChatDetailScreen(chatData: chat),
                                 ),
                               );
                               setState(() {});
@@ -232,7 +254,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   @override
   void initState() {
     super.initState();
-    history = (widget.chatData['chatHistory'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+    history = (widget.chatData['chatHistory'] as List<dynamic>? ?? [])
+        .cast<Map<String, dynamic>>();
   }
 
   @override
@@ -250,11 +273,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
     setState(() {
-      history.add({
-        'sender': 'user',
-        'text': text,
-        'time': timeStr,
-      });
+      history.add({'sender': 'user', 'text': text, 'time': timeStr});
       widget.chatData['lastMessage'] = text;
       widget.chatData['time'] = AppTranslate.tr('just_now');
       messageController.clear();
@@ -265,11 +284,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       if (!mounted) return;
       final reply = AppTranslate.tr('auto_reply');
       setState(() {
-        history.add({
-          'sender': 'doctor',
-          'text': reply,
-          'time': timeStr,
-        });
+        history.add({'sender': 'doctor', 'text': reply, 'time': timeStr});
         widget.chatData['lastMessage'] = reply;
       });
     });
@@ -278,9 +293,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F8),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 1,
         titleSpacing: 0,
         iconTheme: const IconThemeData(color: primaryGreen),
@@ -304,10 +319,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 ),
                 Text(
                   '${AppTranslate.specializationLabel(context, widget.chatData['doctorSpecialization'])} • ${AppTranslate.of(context, 'online')}',
-                  style: const TextStyle(
-                    color: primaryGreen,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: primaryGreen, fontSize: 11),
                 ),
               ],
             ),
@@ -325,20 +337,29 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                 final isUser = msg['sender'] == 'user';
 
                 return Align(
-                  alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment: isUser
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     constraints: BoxConstraints(
                       maxWidth: MediaQuery.of(context).size.width * 0.75,
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: isUser ? primaryGreen : Colors.white,
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(14),
                         topRight: const Radius.circular(14),
-                        bottomLeft: isUser ? const Radius.circular(14) : Radius.zero,
-                        bottomRight: isUser ? Radius.zero : const Radius.circular(14),
+                        bottomLeft: isUser
+                            ? const Radius.circular(14)
+                            : Radius.zero,
+                        bottomRight: isUser
+                            ? Radius.zero
+                            : const Radius.circular(14),
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -349,8 +370,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                       ],
                     ),
                     child: Column(
-                      crossAxisAlignment:
-                          isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                      crossAxisAlignment: isUser
+                          ? CrossAxisAlignment.end
+                          : CrossAxisAlignment.start,
                       children: [
                         Text(
                           msg['text'] ?? '',
@@ -363,7 +385,9 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         Text(
                           msg['time'] ?? '',
                           style: TextStyle(
-                            color: isUser ? Colors.white70 : Colors.grey.shade500,
+                            color: isUser
+                                ? Colors.white70
+                                : Colors.grey.shade500,
                             fontSize: 10,
                           ),
                         ),
@@ -387,8 +411,10 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                         hintText: AppTranslate.of(context, 'type_message_hint'),
                         filled: true,
                         fillColor: const Color(0xFFF0F1F2),
-                        contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(25),
                           borderSide: BorderSide.none,
@@ -400,7 +426,11 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   CircleAvatar(
                     backgroundColor: primaryGreen,
                     child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white, size: 20),
+                      icon: const Icon(
+                        Icons.send,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                       onPressed: sendMessage,
                     ),
                   ),
