@@ -9,8 +9,10 @@ import 'package:assflutter/component/messages.dart';
 import 'package:assflutter/component/my_appointments.dart';
 import 'package:assflutter/component/notifications.dart';
 import 'package:assflutter/component/profile.dart';
+import 'package:assflutter/component/set_location.dart';
 import 'package:assflutter/component/settings.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class home extends StatefulWidget {
   const home({super.key});
@@ -21,16 +23,16 @@ class home extends StatefulWidget {
 
 final List<String> shifts = ['Morning', 'Afternoon', 'Evening', 'Night'];
 
-final List<String> menu = [
-  'Book Appointment',
-  'My Appointments',
-  'Doctors',
-  'Departments',
-  'Available Time',
-  'Appointment History',
-  'Notifications',
-  'Medical Records',
-  'Settings',
+final List<String> menuKeys = [
+  'menu_book_appointment',
+  'menu_my_appointments',
+  'menu_doctors',
+  'menu_departments',
+  'menu_available_time',
+  'menu_appointment_history',
+  'menu_notifications',
+  'menu_medical_records',
+  'menu_settings',
 ];
 
 final List<IconData> logo = [
@@ -47,6 +49,24 @@ final List<IconData> logo = [
 
 class _homeState extends State<home> {
   int selectedIndex = 0;
+  String currentCity = 'Phnom Penh';
+  String currentAddress = 'ផ្ទះលេខ ៣ មហាវិថីព្រះមុនីវង្ស សង្កាត់ស្រះចក';
+
+  Future<void> openSetLocationScreen() async {
+    final result = await Navigator.push<LocationItem>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SetLocationScreen(initialCity: currentCity),
+      ),
+    );
+    if (result != null && mounted) {
+      setState(() {
+        currentCity = result.title;
+        currentAddress = result.shortAddress;
+        DummyData.userProfile['address'] = result.fullAddress;
+      });
+    }
+  }
 
   void openMenuScreen(int index) async {
     Widget targetScreen;
@@ -106,35 +126,35 @@ class _homeState extends State<home> {
           ),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Welcome to",
-                      style: TextStyle(fontSize: 16, color: Colors.white),
+                      AppTranslate.of(context, 'welcome_to'),
+                      style: const TextStyle(fontSize: 16, color: Colors.white),
                     ),
                     Text(
-                      "Doctor Appointment",
-                      style: TextStyle(
+                      AppTranslate.of(context, 'app_title'),
+                      style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Row(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.access_time,
                           color: Colors.white,
                           size: 18,
                         ),
-                        SizedBox(width: 5),
+                        const SizedBox(width: 5),
                         Text(
-                          "24 Hours Service",
-                          style: TextStyle(fontSize: 13, color: Colors.white),
+                          AppTranslate.of(context, 'service_24h'),
+                          style: const TextStyle(fontSize: 13, color: Colors.white),
                         ),
                       ],
                     ),
@@ -151,13 +171,13 @@ class _homeState extends State<home> {
         ),
 
         // Shift Section Header
-        const Padding(
-          padding: EdgeInsets.only(left: 10, top: 10),
+        Padding(
+          padding: const EdgeInsets.only(left: 10, top: 10),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              "Shift",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              AppTranslate.of(context, 'shift'),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -195,7 +215,7 @@ class _homeState extends State<home> {
                         const Icon(Icons.access_time, color: Colors.white),
                         const SizedBox(width: 5),
                         Text(
-                          shifts[index],
+                          AppTranslate.shiftLabel(context, shifts[index]),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 14,
@@ -217,7 +237,7 @@ class _homeState extends State<home> {
         Expanded(
           child: GridView.builder(
             padding: const EdgeInsets.all(9),
-            itemCount: menu.length,
+            itemCount: menuKeys.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: 10,
@@ -248,7 +268,7 @@ class _homeState extends State<home> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: Text(
-                          menu[index],
+                          AppTranslate.of(context, menuKeys[index]),
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 12),
                         ),
@@ -290,26 +310,34 @@ class _homeState extends State<home> {
       appBar: selectedIndex == 0
           ? AppBar(
               backgroundColor: Colors.green[900],
-              leading: const Icon(Icons.location_on, size: 25, color: Colors.green),
+              leading: IconButton(
+                icon: const Icon(Icons.location_on, size: 25, color: Colors.green),
+                onPressed: openSetLocationScreen,
+              ),
               titleSpacing: 0,
-              title: Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Phnom Penh\n',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
+              title: GestureDetector(
+                onTap: openSetLocationScreen,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: RichText(
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      style: DefaultTextStyle.of(context).style,
+                      children: [
+                        TextSpan(
+                          text: '$currentCity\n',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      TextSpan(
-                        text: 'ផ្ទះលេខ ៣ មហាវិថីព្រះមុនីវង្ស សង្កាត់ស្រះចក',
-                        style: TextStyle(color: Colors.white70, fontSize: 11),
-                      ),
-                    ],
+                        TextSpan(
+                          text: currentAddress,
+                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -368,26 +396,26 @@ class _homeState extends State<home> {
             selectedIndex = index;
           });
         },
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home, size: 30),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            activeIcon: const Icon(Icons.home, size: 30),
+            label: AppTranslate.of(context, 'nav_home'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_outlined),
-            activeIcon: Icon(Icons.calendar_month, size: 30),
-            label: 'Booking',
+            icon: const Icon(Icons.calendar_month_outlined),
+            activeIcon: const Icon(Icons.calendar_month, size: 30),
+            label: AppTranslate.of(context, 'nav_booking'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            activeIcon: Icon(Icons.chat_bubble, size: 30),
-            label: 'Messages',
+            icon: const Icon(Icons.chat_bubble_outline),
+            activeIcon: const Icon(Icons.chat_bubble, size: 30),
+            label: AppTranslate.of(context, 'nav_messages'),
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person, size: 30),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline),
+            activeIcon: const Icon(Icons.person, size: 30),
+            label: AppTranslate.of(context, 'nav_profile'),
           ),
         ],
       ),

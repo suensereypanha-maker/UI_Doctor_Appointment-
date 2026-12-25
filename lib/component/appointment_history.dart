@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/component/bookingappointment.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class AppointmentHistoryScreen extends StatefulWidget {
   const AppointmentHistoryScreen({super.key});
@@ -34,11 +35,11 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: Text('Review $doctorName'),
+              title: Text('${AppTranslate.of(context, 'review_doctor')} $doctorName'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('Rate your experience:'),
+                  Text(AppTranslate.of(context, 'rate_experience')),
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -59,8 +60,8 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                   ),
                   TextField(
                     controller: textController,
-                    decoration: const InputDecoration(
-                      hintText: 'Write feedback (optional)...',
+                    decoration: InputDecoration(
+                      hintText: AppTranslate.of(context, 'write_feedback'),
                     ),
                   ),
                 ],
@@ -68,7 +69,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel'),
+                  child: Text(AppTranslate.of(context, 'cancel')),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -78,13 +79,13 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                   onPressed: () {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Thank you for your review!'),
+                      SnackBar(
+                        content: Text(AppTranslate.tr('thank_you_review')),
                         backgroundColor: primaryGreen,
                       ),
                     );
                   },
-                  child: const Text('Submit'),
+                  child: Text(AppTranslate.of(context, 'submit')),
                 ),
               ],
             );
@@ -104,9 +105,9 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'Appointment History',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'menu_appointment_history'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -126,7 +127,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
                     child: ChoiceChip(
-                      label: Text(status),
+                      label: Text(AppTranslate.statusLabel(context, status)),
                       selected: isSelected,
                       selectedColor: primaryGreen,
                       labelStyle: TextStyle(
@@ -156,7 +157,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                           Icon(Icons.history, size: 64, color: Colors.grey.shade400),
                           const SizedBox(height: 12),
                           Text(
-                            'No appointment history found',
+                            AppTranslate.of(context, 'no_history_found'),
                             style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
                           ),
                         ],
@@ -206,7 +207,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                             ),
                                           ),
                                           Text(
-                                            item['doctorSpecialization'],
+                                            AppTranslate.specializationLabel(context, item['doctorSpecialization']),
                                             style: const TextStyle(
                                               color: primaryGreen,
                                               fontSize: 13,
@@ -214,7 +215,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                           ),
                                           const SizedBox(height: 4),
                                           Text(
-                                            'Date: ${item['date']} (${item['fromTime']})',
+                                            '${AppTranslate.of(context, 'date')}: ${item['date']} (${item['fromTime']})',
                                             style: TextStyle(
                                               fontSize: 12,
                                               color: Colors.grey.shade700,
@@ -233,7 +234,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Text(
-                                        item['status'],
+                                        AppTranslate.statusLabel(context, item['status']),
                                         style: TextStyle(
                                           color: isCompleted
                                               ? Colors.blue.shade800
@@ -249,7 +250,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                     item['note'].toString().isNotEmpty) ...[
                                   const SizedBox(height: 10),
                                   Text(
-                                    'Consultation Note: ${item['note']}',
+                                    '${AppTranslate.of(context, 'consultation_note')}: ${item['note']}',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: Colors.grey.shade800,
@@ -264,7 +265,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                       TextButton.icon(
                                         onPressed: () => showReviewDialog(item['doctorName']),
                                         icon: const Icon(Icons.star_outline, size: 16),
-                                        label: const Text('Review'),
+                                        label: Text(AppTranslate.of(context, 'review')),
                                       )
                                     else
                                       const SizedBox.shrink(),
@@ -284,7 +285,7 @@ class _AppointmentHistoryScreenState extends State<AppointmentHistoryScreen> {
                                         );
                                       },
                                       icon: const Icon(Icons.repeat, size: 16),
-                                      label: const Text('Re-book'),
+                                      label: Text(AppTranslate.of(context, 'rebook')),
                                     ),
                                   ],
                                 ),

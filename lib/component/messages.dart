@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
@@ -39,9 +40,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'Doctor Consultations',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'doctor_consultations'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -63,7 +64,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search doctor or messages...',
+                  hintText: AppTranslate.of(context, 'search_messages_hint'),
                   prefixIcon: const Icon(Icons.search, color: primaryGreen),
                   filled: true,
                   fillColor: Colors.white,
@@ -80,7 +81,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
               child: list.isEmpty
                   ? Center(
                       child: Text(
-                        'No conversations found',
+                        AppTranslate.of(context, 'no_conversations_found'),
                         style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
                       ),
                     )
@@ -152,7 +153,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                               children: [
                                 const SizedBox(height: 2),
                                 Text(
-                                  chat['doctorSpecialization'],
+                                  AppTranslate.specializationLabel(context, chat['doctorSpecialization']),
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: primaryGreen,
@@ -255,21 +256,21 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
         'time': timeStr,
       });
       widget.chatData['lastMessage'] = text;
-      widget.chatData['time'] = 'Just now';
+      widget.chatData['time'] = AppTranslate.tr('just_now');
       messageController.clear();
     });
 
     // Simulated doctor response after 1 second
     Future.delayed(const Duration(seconds: 1), () {
       if (!mounted) return;
+      final reply = AppTranslate.tr('auto_reply');
       setState(() {
         history.add({
           'sender': 'doctor',
-          'text': 'Thank you for updating me. Please continue your prescribed routine.',
+          'text': reply,
           'time': timeStr,
         });
-        widget.chatData['lastMessage'] =
-            'Thank you for updating me. Please continue your prescribed routine.';
+        widget.chatData['lastMessage'] = reply;
       });
     });
   }
@@ -302,7 +303,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                   ),
                 ),
                 Text(
-                  '${widget.chatData['doctorSpecialization']} • Online',
+                  '${AppTranslate.specializationLabel(context, widget.chatData['doctorSpecialization'])} • ${AppTranslate.of(context, 'online')}',
                   style: const TextStyle(
                     color: primaryGreen,
                     fontSize: 11,
@@ -383,7 +384,7 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
                     child: TextField(
                       controller: messageController,
                       decoration: InputDecoration(
-                        hintText: 'Type a message to doctor...',
+                        hintText: AppTranslate.of(context, 'type_message_hint'),
                         filled: true,
                         fillColor: const Color(0xFFF0F1F2),
                         contentPadding:

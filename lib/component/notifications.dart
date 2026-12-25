@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -29,7 +30,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       }
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('All notifications marked as read.')),
+      SnackBar(content: Text(AppTranslate.tr('all_marked_read'))),
     );
   }
 
@@ -37,12 +38,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Clear Notifications'),
-        content: const Text('Are you sure you want to clear all notifications?'),
+        title: Text(AppTranslate.of(ctx, 'clear_notifications')),
+        content: Text(AppTranslate.of(ctx, 'clear_notifications_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppTranslate.of(ctx, 'cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -55,7 +56,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 DummyData.clearAllNotifications();
               });
             },
-            child: const Text('Clear All'),
+            child: Text(AppTranslate.of(ctx, 'clear_all')),
           ),
         ],
       ),
@@ -72,9 +73,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'Notifications',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'notifications'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -89,23 +90,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 if (val == 'clear') clearAll();
               },
               itemBuilder: (ctx) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'read',
                   child: Row(
                     children: [
-                      Icon(Icons.mark_chat_read, color: primaryGreen, size: 18),
-                      SizedBox(width: 8),
-                      Text('Mark All Read'),
+                      const Icon(Icons.mark_chat_read, color: primaryGreen, size: 18),
+                      const SizedBox(width: 8),
+                      Text(AppTranslate.of(ctx, 'mark_all_read')),
                     ],
                   ),
                 ),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'clear',
                   child: Row(
                     children: [
-                      Icon(Icons.delete_sweep, color: Colors.red, size: 18),
-                      SizedBox(width: 8),
-                      Text('Clear All'),
+                      const Icon(Icons.delete_sweep, color: Colors.red, size: 18),
+                      const SizedBox(width: 8),
+                      Text(AppTranslate.of(ctx, 'clear_all')),
                     ],
                   ),
                 ),
@@ -127,7 +128,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     return Padding(
                       padding: const EdgeInsets.only(right: 8.0),
                       child: ChoiceChip(
-                        label: Text(filter),
+                        label: Text(AppTranslate.notificationFilterLabel(context, filter)),
                         selected: isSelected,
                         selectedColor: primaryGreen,
                         labelStyle: TextStyle(
@@ -159,7 +160,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               size: 64, color: Colors.grey.shade400),
                           const SizedBox(height: 12),
                           Text(
-                            'No notifications',
+                            AppTranslate.of(context, 'no_notifications'),
                             style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
                           ),
                         ],

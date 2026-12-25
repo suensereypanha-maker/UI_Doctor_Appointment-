@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/component/bookingappointment.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class MyAppointments extends StatefulWidget {
   const MyAppointments({super.key});
@@ -38,15 +39,15 @@ class _MyAppointmentsState extends State<MyAppointments> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text(
-          'Cancel Appointment',
-          style: TextStyle(color: accentRed, fontWeight: FontWeight.bold),
+        title: Text(
+          AppTranslate.of(ctx, 'cancel_appointment'),
+          style: const TextStyle(color: accentRed, fontWeight: FontWeight.bold),
         ),
-        content: Text('Are you sure you want to cancel your appointment with $doctorName?'),
+        content: Text('${AppTranslate.of(ctx, 'cancel_appointment_confirm')} $doctorName?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('No, Keep'),
+            child: Text(AppTranslate.of(ctx, 'no_keep')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -59,13 +60,13 @@ class _MyAppointmentsState extends State<MyAppointments> {
                 DummyData.cancelAppointment(id);
               });
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Appointment cancelled successfully.'),
+                SnackBar(
+                  content: Text(AppTranslate.tr('appointment_cancelled')),
                   backgroundColor: accentRed,
                 ),
               );
             },
-            child: const Text('Yes, Cancel'),
+            child: Text(AppTranslate.of(ctx, 'yes_cancel')),
           ),
         ],
       ),
@@ -129,7 +130,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Appointment rescheduled to $formattedDate at $fromStr'),
+        content: Text('${AppTranslate.tr('rescheduled_to')} $formattedDate ($fromStr)'),
         backgroundColor: primaryGreen,
       ),
     );
@@ -139,12 +140,12 @@ class _MyAppointmentsState extends State<MyAppointments> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Record', style: TextStyle(fontWeight: FontWeight.bold)),
-        content: const Text('Remove this appointment record permanently?'),
+        title: Text(AppTranslate.of(ctx, 'delete_record'), style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: Text(AppTranslate.of(ctx, 'delete_appointment_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppTranslate.of(ctx, 'cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -157,10 +158,10 @@ class _MyAppointmentsState extends State<MyAppointments> {
                 DummyData.deleteAppointment(id);
               });
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Record deleted.')),
+                SnackBar(content: Text(AppTranslate.tr('record_deleted'))),
               );
             },
-            child: const Text('Delete'),
+            child: Text(AppTranslate.of(ctx, 'delete')),
           ),
         ],
       ),
@@ -177,9 +178,9 @@ class _MyAppointmentsState extends State<MyAppointments> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'My Appointments',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'menu_my_appointments'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -197,9 +198,9 @@ class _MyAppointmentsState extends State<MyAppointments> {
           setState(() {});
         },
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text(
-          'Book New',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        label: Text(
+          AppTranslate.of(context, 'book_new'),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -216,7 +217,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search by doctor or specialization...',
+                  hintText: AppTranslate.of(context, 'search_appointments_hint'),
                   prefixIcon: const Icon(Icons.search, color: primaryGreen),
                   suffixIcon: searchQuery.isNotEmpty
                       ? IconButton(
@@ -254,7 +255,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
                     child: ChoiceChip(
-                      label: Text(status),
+                      label: Text(AppTranslate.statusLabel(context, status)),
                       selected: isSelected,
                       selectedColor: primaryGreen,
                       labelStyle: TextStyle(
@@ -291,7 +292,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'No appointments found',
+                            AppTranslate.of(context, 'no_appointments_found'),
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.grey.shade600,
@@ -401,7 +402,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    status,
+                    AppTranslate.statusLabel(context, status),
                     style: TextStyle(
                       color: statusFg,
                       fontSize: 12,
@@ -452,7 +453,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Note: ${app['note']}',
+                  '${AppTranslate.of(context, 'note')}: ${app['note']}',
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade800,
@@ -477,7 +478,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
                     ),
                     onPressed: () => cancelAppointment(app['id'], app['doctorName']),
                     icon: const Icon(Icons.close, size: 16),
-                    label: const Text('Cancel'),
+                    label: Text(AppTranslate.of(context, 'cancel')),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton.icon(
@@ -489,12 +490,12 @@ class _MyAppointmentsState extends State<MyAppointments> {
                     ),
                     onPressed: () => rescheduleAppointment(app),
                     icon: const Icon(Icons.edit_calendar, size: 16),
-                    label: const Text('Reschedule'),
+                    label: Text(AppTranslate.of(context, 'reschedule')),
                   ),
                 ] else ...[
                   IconButton(
                     icon: const Icon(Icons.delete_outline, color: Colors.grey),
-                    tooltip: 'Delete Record',
+                    tooltip: AppTranslate.of(context, 'delete_record'),
                     onPressed: () => deleteAppointment(app['id']),
                   ),
                   const Spacer(),
@@ -512,7 +513,7 @@ class _MyAppointmentsState extends State<MyAppointments> {
                       setState(() {});
                     },
                     icon: const Icon(Icons.refresh, size: 16),
-                    label: const Text('Re-book Doctor'),
+                    label: Text(AppTranslate.of(context, 'rebook_doctor')),
                   ),
                 ],
               ],

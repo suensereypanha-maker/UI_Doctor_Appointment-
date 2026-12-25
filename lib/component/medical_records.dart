@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class MedicalRecordsScreen extends StatefulWidget {
   const MedicalRecordsScreen({super.key});
@@ -87,9 +88,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                         ),
                       ),
                     ),
-                    const Text(
-                      'Add Medical Record',
-                      style: TextStyle(
+                    Text(
+                      AppTranslate.of(context, 'add_medical_record'),
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: primaryGreen,
@@ -98,21 +99,21 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: titleCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Record Title',
-                        hintText: 'e.g. Blood Pressure Report',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppTranslate.of(context, 'record_title'),
+                        hintText: AppTranslate.of(context, 'record_title_hint'),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: category,
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppTranslate.of(context, 'category'),
+                        border: const OutlineInputBorder(),
                       ),
                       items: ['Lab Report', 'Prescription', 'Doctor Note', 'X-Ray']
-                          .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                          .map((c) => DropdownMenuItem(value: c, child: Text(AppTranslate.categoryLabel(context, c))))
                           .toList(),
                       onChanged: (val) {
                         if (val != null) {
@@ -125,18 +126,18 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: doctorCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Doctor / Clinic Name',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppTranslate.of(context, 'doctor_clinic_name'),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: notesCtrl,
                       maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: 'Notes / Summary',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppTranslate.of(context, 'notes_summary'),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 18),
@@ -170,15 +171,15 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
 
                           Navigator.pop(ctx);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Medical record added successfully!'),
+                            SnackBar(
+                              content: Text(AppTranslate.tr('record_added')),
                               backgroundColor: primaryGreen,
                             ),
                           );
                         },
-                        child: const Text(
-                          'Save Record',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                        child: Text(
+                          AppTranslate.of(context, 'save_record'),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -197,25 +198,25 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          record['title'] ?? 'Medical Record',
+          record['title'] ?? AppTranslate.of(ctx, 'medical_records'),
           style: const TextStyle(color: primaryGreen, fontWeight: FontWeight.bold),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Doctor: ${record['doctorName']}'),
+            Text('${AppTranslate.of(ctx, 'doctor')}: ${record['doctorName']}'),
             const SizedBox(height: 4),
-            Text('Category: ${record['category']}'),
+            Text('${AppTranslate.of(ctx, 'category')}: ${AppTranslate.categoryLabel(ctx, record['category'] ?? '')}'),
             const SizedBox(height: 4),
-            Text('Date: ${record['date']}'),
+            Text('${AppTranslate.of(ctx, 'date')}: ${record['date']}'),
             const SizedBox(height: 4),
-            Text('File Size: ${record['fileSize']}'),
+            Text('${AppTranslate.of(ctx, 'file_size')}: ${record['fileSize']}'),
             const Divider(height: 20),
-            const Text('Notes:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text('${AppTranslate.of(ctx, 'notes')}:', style: const TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text(
-              record['notes'] ?? 'No additional notes provided.',
+              record['notes'] ?? AppTranslate.of(ctx, 'no_additional_notes'),
               style: TextStyle(color: Colors.grey.shade800),
             ),
           ],
@@ -223,7 +224,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text(AppTranslate.of(ctx, 'close')),
           ),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
@@ -234,13 +235,13 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Downloading ${record['title']}...'),
+                  content: Text('${AppTranslate.tr('downloading')} ${record['title']}...'),
                   backgroundColor: primaryGreen,
                 ),
               );
             },
             icon: const Icon(Icons.download, size: 16),
-            label: const Text('Download'),
+            label: Text(AppTranslate.of(ctx, 'download')),
           ),
         ],
       ),
@@ -251,12 +252,12 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Record'),
-        content: const Text('Are you sure you want to delete this medical record?'),
+        title: Text(AppTranslate.of(ctx, 'delete_record')),
+        content: Text(AppTranslate.of(ctx, 'delete_medical_record_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppTranslate.of(ctx, 'cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -269,10 +270,10 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                 DummyData.deleteMedicalRecord(id);
               });
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Medical record deleted.')),
+                SnackBar(content: Text(AppTranslate.tr('medical_record_deleted'))),
               );
             },
-            child: const Text('Delete'),
+            child: Text(AppTranslate.of(ctx, 'delete')),
           ),
         ],
       ),
@@ -290,9 +291,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'Medical Records',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'medical_records'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -304,9 +305,9 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
         backgroundColor: primaryGreen,
         onPressed: openAddRecordModal,
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text(
-          'Add Record',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        label: Text(
+          AppTranslate.of(context, 'add_record'),
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: SafeArea(
@@ -323,7 +324,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search records or doctor name...',
+                  hintText: AppTranslate.of(context, 'search_records_hint'),
                   prefixIcon: const Icon(Icons.search, color: primaryGreen),
                   filled: true,
                   fillColor: Colors.white,
@@ -346,7 +347,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(right: 8.0),
                     child: ChoiceChip(
-                      label: Text(cat),
+                      label: Text(AppTranslate.categoryLabel(context, cat)),
                       selected: isSelected,
                       selectedColor: primaryGreen,
                       labelStyle: TextStyle(
@@ -379,7 +380,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                           Icon(Icons.folder_open, size: 64, color: Colors.grey.shade400),
                           const SizedBox(height: 12),
                           Text(
-                            'No medical records found',
+                            AppTranslate.of(context, 'no_records_found'),
                             style: TextStyle(color: Colors.grey.shade600, fontSize: 16),
                           ),
                         ],
@@ -421,7 +422,7 @@ class _MedicalRecordsScreenState extends State<MedicalRecordsScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Category: ${record['category']} (${record['fileSize']})',
+                                  '${AppTranslate.of(context, 'category')}: ${AppTranslate.categoryLabel(context, record['category'] ?? '')} (${record['fileSize']})',
                                   style: const TextStyle(
                                     fontSize: 11,
                                     color: primaryGreen,

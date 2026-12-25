@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/component/settings.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -21,9 +22,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text(
-          'Edit Profile',
-          style: TextStyle(color: primaryGreen, fontWeight: FontWeight.bold),
+        title: Text(
+          AppTranslate.of(ctx, 'edit_profile'),
+          style: const TextStyle(color: primaryGreen, fontWeight: FontWeight.bold),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -31,19 +32,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Full Name'),
+                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'full_name')),
               ),
               TextField(
                 controller: emailCtrl,
-                decoration: const InputDecoration(labelText: 'Email Address'),
+                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'email_address')),
               ),
               TextField(
                 controller: phoneCtrl,
-                decoration: const InputDecoration(labelText: 'Phone Number'),
+                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'phone_number')),
               ),
               TextField(
                 controller: addressCtrl,
-                decoration: const InputDecoration(labelText: 'Address'),
+                decoration: InputDecoration(labelText: AppTranslate.of(ctx, 'address')),
               ),
             ],
           ),
@@ -51,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppTranslate.of(ctx, 'cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -67,13 +68,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               });
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Profile updated successfully!'),
+                SnackBar(
+                  content: Text(AppTranslate.tr('profile_updated')),
                   backgroundColor: primaryGreen,
                 ),
               );
             },
-            child: const Text('Save'),
+            child: Text(AppTranslate.of(ctx, 'save')),
           ),
         ],
       ),
@@ -84,12 +85,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to log out of your account?'),
+        title: Text(AppTranslate.of(ctx, 'logout')),
+        content: Text(AppTranslate.of(ctx, 'logout_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(AppTranslate.of(ctx, 'cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -99,10 +100,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Logged out successfully.')),
+                SnackBar(content: Text(AppTranslate.tr('logged_out'))),
               );
             },
-            child: const Text('Logout'),
+            child: Text(AppTranslate.of(ctx, 'logout')),
           ),
         ],
       ),
@@ -123,9 +124,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'My Profile',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'my_profile'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -221,7 +222,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Expanded(
                     child: buildStatCard(
-                      label: 'Appointments',
+                      label: AppTranslate.of(context, 'stat_appointments'),
                       value: '$totalApp',
                       icon: Icons.calendar_month,
                       color: Colors.blue,
@@ -230,7 +231,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: buildStatCard(
-                      label: 'Completed',
+                      label: AppTranslate.of(context, 'stat_completed'),
                       value: '$completedApp',
                       icon: Icons.check_circle,
                       color: Colors.green,
@@ -239,7 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: buildStatCard(
-                      label: 'Records',
+                      label: AppTranslate.of(context, 'stat_records'),
                       value: '$recordsCount',
                       icon: Icons.folder,
                       color: Colors.amber.shade800,
@@ -260,8 +261,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.person_outline, color: primaryGreen),
-                      title: const Text('Personal Details'),
-                      subtitle: const Text('View and edit personal info'),
+                      title: Text(AppTranslate.of(context, 'personal_details')),
+                      subtitle: Text(AppTranslate.of(context, 'personal_details_sub')),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: openEditProfileDialog,
                     ),
@@ -269,25 +270,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ListTile(
                       leading:
                           const Icon(Icons.medical_information_outlined, color: primaryGreen),
-                      title: const Text('Medical History'),
-                      subtitle: const Text('Blood group, allergies, past operations'),
+                      title: Text(AppTranslate.of(context, 'medical_history')),
+                      subtitle: Text(AppTranslate.of(context, 'medical_history_sub')),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         showDialog(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            title: const Text('Medical Summary'),
+                            title: Text(AppTranslate.of(ctx, 'medical_summary')),
                             content: Text(
-                              'Blood Type: ${profile['bloodGroup']}\n'
-                              'Age: ${profile['age']} Years\n'
-                              'Gender: ${profile['gender']}\n'
-                              'Address: ${profile['address']}\n'
-                              'Emergency Contact: ${profile['emergencyContact']}',
+                              '${AppTranslate.of(ctx, 'blood_type')}: ${profile['bloodGroup']}\n'
+                              '${AppTranslate.of(ctx, 'age')}: ${profile['age']} ${AppTranslate.of(ctx, 'years')}\n'
+                              '${AppTranslate.of(ctx, 'gender')}: ${profile['gender']}\n'
+                              '${AppTranslate.of(ctx, 'address')}: ${profile['address']}\n'
+                              '${AppTranslate.of(ctx, 'emergency_contact')}: ${profile['emergencyContact']}',
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx),
-                                child: const Text('OK'),
+                                child: Text(AppTranslate.of(ctx, 'ok')),
                               ),
                             ],
                           ),
@@ -297,20 +298,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const Divider(height: 1, indent: 50),
                     ListTile(
                       leading: const Icon(Icons.payment_outlined, color: primaryGreen),
-                      title: const Text('Payment Methods'),
-                      subtitle: const Text('Credit cards, ABA Pay, Wing'),
+                      title: Text(AppTranslate.of(context, 'payment_methods')),
+                      subtitle: Text(AppTranslate.of(context, 'payment_methods_sub')),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('ABA Pay / Visa connected.')),
+                          SnackBar(content: Text(AppTranslate.tr('payment_connected'))),
                         );
                       },
                     ),
                     const Divider(height: 1, indent: 50),
                     ListTile(
                       leading: const Icon(Icons.settings_outlined, color: primaryGreen),
-                      title: const Text('Settings'),
-                      subtitle: const Text('Notifications, theme, language'),
+                      title: Text(AppTranslate.of(context, 'settings')),
+                      subtitle: Text(AppTranslate.of(context, 'settings_sub')),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         Navigator.push(
@@ -324,14 +325,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const Divider(height: 1, indent: 50),
                     ListTile(
                       leading: const Icon(Icons.help_outline, color: primaryGreen),
-                      title: const Text('Help & Support'),
-                      subtitle: const Text('24/7 Hotline, FAQs & Customer Support'),
+                      title: Text(AppTranslate.of(context, 'help_support')),
+                      subtitle: Text(AppTranslate.of(context, 'help_support_sub')),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         showDialog(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            title: const Text('Help & Support'),
+                            title: Text(AppTranslate.of(ctx, 'help_support')),
                             content: const Text(
                               'Hospital Hotline: 1800-200-888\n'
                               'Emergency: 119\n'
@@ -340,7 +341,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx),
-                                child: const Text('Close'),
+                                child: Text(AppTranslate.of(ctx, 'close')),
                               ),
                             ],
                           ),
@@ -367,9 +368,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   onPressed: showLogoutDialog,
                   icon: const Icon(Icons.logout),
-                  label: const Text(
-                    'Log Out',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  label: Text(
+                    AppTranslate.of(context, 'log_out'),
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

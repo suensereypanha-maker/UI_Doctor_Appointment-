@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class bookingappointment extends StatefulWidget {
   final Map<String, dynamic>? selectedDoctor;
@@ -209,9 +210,9 @@ class _bookingappointmentState extends State<bookingappointment> {
 
     if (toMinutes <= fromMinutes) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'End time must be after start time.',
+            AppTranslate.tr('end_time_error'),
           ),
           backgroundColor: accentRed,
         ),
@@ -231,27 +232,27 @@ class _bookingappointmentState extends State<bookingappointment> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text(
-            'Confirm Appointment',
-            style: TextStyle(
+          title: Text(
+            AppTranslate.of(dialogContext, 'confirm_appointment'),
+            style: const TextStyle(
               color: primaryGreen,
               fontWeight: FontWeight.bold,
             ),
           ),
           content: Text(
-            'Doctor: $docName ($docSpec)\n'
-            'Date: ${formatDate(selectedDate)}\n'
-            'From: ${formatTime12Hour(fromTime)}\n'
-            'To: ${formatTime12Hour(toTime)}\n'
-            'Fee: \$$docFee\n'
-            'Note: ${note.isEmpty ? "No note" : note}',
+            '${AppTranslate.of(dialogContext, 'doctor')}: $docName (${AppTranslate.specializationLabel(dialogContext, docSpec)})\n'
+            '${AppTranslate.of(dialogContext, 'date')}: ${formatDate(selectedDate)}\n'
+            '${AppTranslate.of(dialogContext, 'from_time')}: ${formatTime12Hour(fromTime)}\n'
+            '${AppTranslate.of(dialogContext, 'to_time')}: ${formatTime12Hour(toTime)}\n'
+            '${AppTranslate.of(dialogContext, 'fee')}: \$$docFee\n'
+            '${AppTranslate.of(dialogContext, 'note')}: ${note.isEmpty ? AppTranslate.of(dialogContext, 'no_note') : note}',
           ),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
               },
-              child: const Text('Cancel'),
+              child: Text(AppTranslate.of(dialogContext, 'cancel')),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -290,14 +291,14 @@ class _bookingappointmentState extends State<bookingappointment> {
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Appointment with $docName confirmed!'),
+                    content: Text('${AppTranslate.tr('appointment_confirmed_with')} $docName!'),
                     backgroundColor: primaryGreen,
                   ),
                 );
 
                 Navigator.pop(context);
               },
-              child: const Text('Confirm'),
+              child: Text(AppTranslate.of(dialogContext, 'confirm')),
             ),
           ],
         );
@@ -319,9 +320,9 @@ class _bookingappointmentState extends State<bookingappointment> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
-          'Appointment Date & Time',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'appointment_date_time'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -372,7 +373,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                                 ),
                               ),
                               Text(
-                                doc['specialization'],
+                                AppTranslate.specializationLabel(context, doc['specialization']),
                                 style: const TextStyle(
                                   color: primaryGreen,
                                   fontSize: 13,
@@ -381,7 +382,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Consultation Fee: \$${doc['price']}',
+                                '${AppTranslate.of(context, 'consultation_fee')}: \$${doc['price']}',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Colors.grey.shade700,
@@ -407,7 +408,7 @@ class _bookingappointmentState extends State<bookingappointment> {
               buildStatusRow(
                 icon: Icons.calendar_today,
                 iconColor: primaryGreen,
-                label: 'Date',
+                label: AppTranslate.of(context, 'date'),
                 value: formatDate(selectedDate),
                 valueColor: primaryGreen,
               ),
@@ -417,7 +418,7 @@ class _bookingappointmentState extends State<bookingappointment> {
               buildStatusRow(
                 icon: Icons.access_time_filled,
                 iconColor: primaryGreen,
-                label: 'From Time',
+                label: AppTranslate.of(context, 'from_time'),
                 value: formatTime12Hour(fromTime),
                 valueColor: primaryGreen,
                 onTap: () => switchTimeTarget(true),
@@ -428,7 +429,7 @@ class _bookingappointmentState extends State<bookingappointment> {
               buildStatusRow(
                 icon: Icons.access_time_filled,
                 iconColor: accentRed,
-                label: 'To Time',
+                label: AppTranslate.of(context, 'to_time'),
                 value: formatTime12Hour(toTime),
                 valueColor: accentRed,
                 onTap: () => switchTimeTarget(false),
@@ -441,7 +442,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                 children: [
                   Expanded(
                     child: buildTogglePill(
-                      label: 'From Time',
+                      label: AppTranslate.of(context, 'from_time'),
                       isActive: isSelectingFrom,
                       onTap: () => switchTimeTarget(true),
                     ),
@@ -449,7 +450,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: buildTogglePill(
-                      label: 'To Time',
+                      label: AppTranslate.of(context, 'to_time'),
                       isActive: !isSelectingFrom,
                       onTap: () => switchTimeTarget(false),
                     ),
@@ -464,9 +465,9 @@ class _bookingappointmentState extends State<bookingappointment> {
 
               const SizedBox(height: 28),
 
-              const Text(
-                'Additional Note',
-                style: TextStyle(
+              Text(
+                AppTranslate.of(context, 'additional_note'),
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
@@ -480,8 +481,7 @@ class _bookingappointmentState extends State<bookingappointment> {
                 maxLines: 4,
                 maxLength: 500,
                 decoration: InputDecoration(
-                  hintText:
-                      'Describe your symptoms or tell the doctor something...',
+                  hintText: AppTranslate.of(context, 'note_hint'),
                   filled: true,
                   fillColor: lightGrey,
                   prefixIcon: const Padding(
@@ -513,9 +513,9 @@ class _bookingappointmentState extends State<bookingappointment> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Confirm Appointment',
-                    style: TextStyle(
+                  child: Text(
+                    AppTranslate.of(context, 'confirm_appointment'),
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/component/bookingappointment.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class AvailableTimeScreen extends StatefulWidget {
   final String? initialShift;
@@ -48,9 +49,9 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'Available Working Hours',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'available_working_hours'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -87,7 +88,7 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                               color: isSelected ? Colors.white : primaryGreen,
                             ),
                             const SizedBox(width: 6),
-                            Text(shift),
+                            Text(AppTranslate.shiftLabel(context, shift)),
                           ],
                         ),
                         selectedColor: primaryGreen,
@@ -117,7 +118,7 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
               child: doctorsList.isEmpty
                   ? Center(
                       child: Text(
-                        'No doctors available for $selectedShift shift.',
+                        AppTranslate.of(context, 'no_doctors_shift'),
                         style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
                       ),
                     )
@@ -170,7 +171,7 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                             ),
                                           ),
                                           Text(
-                                            doc['specialization'],
+                                            AppTranslate.specializationLabel(context, doc['specialization']),
                                             style: const TextStyle(
                                               color: primaryGreen,
                                               fontSize: 13,
@@ -179,7 +180,7 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            'Days: $availableDays',
+                                            '${AppTranslate.of(context, 'days')}: $availableDays',
                                             style: TextStyle(
                                               fontSize: 11,
                                               color: Colors.grey.shade600,
@@ -196,7 +197,7 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                     const Icon(Icons.schedule, size: 16, color: primaryGreen),
                                     const SizedBox(width: 6),
                                     Text(
-                                      'Available Shifts: ${docShifts.join(', ')}',
+                                      '${AppTranslate.of(context, 'available_shifts')}: ${docShifts.map((s) => AppTranslate.shiftLabel(context, s)).join(', ')}',
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
@@ -205,9 +206,9 @@ class _AvailableTimeScreenState extends State<AvailableTimeScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                const Text(
-                                  'Select Time Slot:',
-                                  style: TextStyle(
+                                Text(
+                                  AppTranslate.of(context, 'select_time_slot'),
+                                  style: const TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey,
                                     fontWeight: FontWeight.w500,

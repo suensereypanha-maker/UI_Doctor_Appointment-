@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/component/bookingappointment.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class DepartmentsScreen extends StatefulWidget {
   const DepartmentsScreen({super.key});
@@ -56,14 +57,14 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          dept['name'] ?? '',
+                          AppTranslate.departmentLabel(ctx, dept['name'] ?? ''),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         Text(
-                          '${deptDoctors.length} Specialists Available',
+                          '${deptDoctors.length} ${AppTranslate.of(ctx, 'specialists_available')}',
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 13,
@@ -77,7 +78,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
               const Divider(height: 24),
               Expanded(
                 child: deptDoctors.isEmpty
-                    ? const Center(child: Text('No doctors available in this department.'))
+                    ? Center(child: Text(AppTranslate.of(ctx, 'no_doctors_in_department')))
                     : ListView.builder(
                         itemCount: deptDoctors.length,
                         itemBuilder: (context, index) {
@@ -121,7 +122,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                                     ),
                                   );
                                 },
-                                child: const Text('Book'),
+                                child: Text(AppTranslate.of(ctx, 'book')),
                               ),
                             ),
                           );
@@ -145,9 +146,9 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'Medical Departments',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'medical_departments'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -161,16 +162,16 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Explore Specialty Care',
-                style: TextStyle(
+              Text(
+                AppTranslate.of(context, 'explore_specialty_care'),
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'Select a department to find specialized doctors and services.',
+                AppTranslate.of(context, 'select_department_subtitle'),
                 style: TextStyle(
                   color: Colors.grey.shade600,
                   fontSize: 13,
@@ -218,7 +219,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                               ),
                               const Spacer(),
                               Text(
-                                dept['name'] ?? '',
+                                AppTranslate.departmentLabel(context, dept['name'] ?? ''),
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
@@ -238,7 +239,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    '${dept['doctorCount']} Doctors',
+                                    '${dept['doctorCount']} ${AppTranslate.of(context, 'doctors')}',
                                     style: const TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:assflutter/component/bookingappointment.dart';
 import 'package:assflutter/data/dummy_data.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class doctor extends StatefulWidget {
   const doctor({super.key});
@@ -98,7 +99,7 @@ class _doctorState extends State<doctor> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          item['specialization'],
+                          AppTranslate.specializationLabel(context, item['specialization']),
                           style: const TextStyle(
                             color: primaryGreen,
                             fontSize: 14,
@@ -136,13 +137,13 @@ class _doctorState extends State<doctor> {
                 ],
               ),
               const Divider(height: 24),
-              const Text(
-                'About Doctor',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              Text(
+                AppTranslate.of(context, 'about_doctor'),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               Text(
-                item['about'] ?? 'Professional medical specialist with extensive experience.',
+                item['about'] ?? AppTranslate.of(context, 'default_about_doctor'),
                 style: TextStyle(color: Colors.grey.shade700, fontSize: 13, height: 1.4),
               ),
               const SizedBox(height: 16),
@@ -177,9 +178,9 @@ class _doctorState extends State<doctor> {
                       ),
                     );
                   },
-                  child: const Text(
-                    'Book Appointment Now',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  child: Text(
+                    AppTranslate.of(context, 'book_appointment_now'),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
               ),
@@ -198,9 +199,9 @@ class _doctorState extends State<doctor> {
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
-        title: const Text(
-          'Our Doctors',
-          style: TextStyle(
+        title: Text(
+          AppTranslate.of(context, 'our_doctors'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -217,7 +218,7 @@ class _doctorState extends State<doctor> {
                 controller: searchController,
                 onChanged: searchDoctor,
                 decoration: InputDecoration(
-                  hintText: 'Search doctor or specialization...',
+                  hintText: AppTranslate.of(context, 'search_doctor_hint'),
                   prefixIcon: const Icon(
                     Icons.search,
                     color: primaryGreen,
@@ -237,16 +238,16 @@ class _doctorState extends State<doctor> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
-                  const Text(
-                    'Available Doctors',
-                    style: TextStyle(
+                  Text(
+                    AppTranslate.of(context, 'available_doctors'),
+                    style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const Spacer(),
                   Text(
-                    '${filteredDoctors.length} Doctors',
+                    '${filteredDoctors.length} ${AppTranslate.of(context, 'doctors')}',
                     style: const TextStyle(
                       color: primaryGreen,
                       fontWeight: FontWeight.w600,
@@ -261,8 +262,8 @@ class _doctorState extends State<doctor> {
             // Doctor List
             Expanded(
               child: filteredDoctors.isEmpty
-                  ? const Center(
-                      child: Text('No doctors found'),
+                  ? Center(
+                      child: Text(AppTranslate.of(context, 'no_doctors_found')),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(
@@ -340,7 +341,7 @@ class _doctorState extends State<doctor> {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        item['specialization'],
+                        AppTranslate.specializationLabel(context, item['specialization']),
                         style: const TextStyle(
                           color: primaryGreen,
                           fontSize: 13,
@@ -409,9 +410,9 @@ class _doctorState extends State<doctor> {
                   borderRadius: BorderRadius.circular(9),
                 ),
               ),
-              child: const Text(
-                'Book Appointment',
-                style: TextStyle(
+              child: Text(
+                AppTranslate.of(context, 'book_appointment'),
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                 ),
               ),

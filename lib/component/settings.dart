@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:assflutter/translate/app_translate.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -14,31 +15,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool emailReminders = true;
   bool darkMode = false;
   bool soundEnabled = true;
-  String selectedLanguage = 'English';
 
   void openLanguageDialog() {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Select Language'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: ['English', 'Khmer (ភាសាខ្មែរ)'].map((lang) {
-            return RadioListTile<String>(
-              activeColor: primaryGreen,
-              title: Text(lang),
-              value: lang,
-              groupValue: selectedLanguage,
-              onChanged: (val) {
-                if (val != null) {
-                  setState(() {
-                    selectedLanguage = val;
-                  });
-                  Navigator.pop(ctx);
-                }
-              },
-            );
-          }).toList(),
+        title: Text(AppTranslate.of(ctx, 'select_language')),
+        content: RadioGroup<AppLanguage>(
+          groupValue: AppTranslate.currentLanguage,
+          onChanged: (val) {
+            if (val != null) {
+              AppTranslate.setLanguage(val);
+              Navigator.pop(ctx);
+            }
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: AppLanguage.values.map((lang) {
+              return RadioListTile<AppLanguage>(
+                activeColor: primaryGreen,
+                title: Text(lang.displayName),
+                value: lang,
+              );
+            }).toList(),
+          ),
         ),
       ),
     );
@@ -46,15 +46,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    String t(String key) => AppTranslate.of(context, key);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0.5,
         centerTitle: true,
-        title: const Text(
-          'Settings',
-          style: TextStyle(
+        title: Text(
+          t('settings'),
+          style: const TextStyle(
             color: primaryGreen,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -66,11 +68,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Text(
-                'NOTIFICATIONS & PREFERENCES',
-                style: TextStyle(
+                t('section_notifications'),
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: primaryGreen,
@@ -86,8 +88,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     activeTrackColor: primaryGreen,
                     secondary: const Icon(Icons.notifications_active_outlined, color: primaryGreen),
-                    title: const Text('Push Notifications'),
-                    subtitle: const Text('Receive instant appointment updates'),
+                    title: Text(t('push_notifications')),
+                    subtitle: Text(t('push_notifications_sub')),
                     value: pushNotifications,
                     onChanged: (val) {
                       setState(() {
@@ -99,8 +101,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     activeTrackColor: primaryGreen,
                     secondary: const Icon(Icons.email_outlined, color: primaryGreen),
-                    title: const Text('Email Reminders'),
-                    subtitle: const Text('Get email confirmations and reminders'),
+                    title: Text(t('email_reminders')),
+                    subtitle: Text(t('email_reminders_sub')),
                     value: emailReminders,
                     onChanged: (val) {
                       setState(() {
@@ -112,8 +114,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     activeTrackColor: primaryGreen,
                     secondary: const Icon(Icons.volume_up_outlined, color: primaryGreen),
-                    title: const Text('Sound & Vibration'),
-                    subtitle: const Text('Alert sound for upcoming appointments'),
+                    title: Text(t('sound_vibration')),
+                    subtitle: Text(t('sound_vibration_sub')),
                     value: soundEnabled,
                     onChanged: (val) {
                       setState(() {
@@ -127,11 +129,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             const SizedBox(height: 20),
 
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Text(
-                'DISPLAY & LANGUAGE',
-                style: TextStyle(
+                t('section_display_language'),
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: primaryGreen,
@@ -147,8 +149,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     activeTrackColor: primaryGreen,
                     secondary: const Icon(Icons.dark_mode_outlined, color: primaryGreen),
-                    title: const Text('Dark Theme'),
-                    subtitle: const Text('Switch between light and dark visual mode'),
+                    title: Text(t('dark_theme')),
+                    subtitle: Text(t('dark_theme_sub')),
                     value: darkMode,
                     onChanged: (val) {
                       setState(() {
@@ -159,8 +161,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Divider(height: 1, indent: 50),
                   ListTile(
                     leading: const Icon(Icons.language, color: primaryGreen),
-                    title: const Text('Language'),
-                    subtitle: Text(selectedLanguage),
+                    title: Text(t('language')),
+                    subtitle: Text(AppTranslate.currentLanguage.displayName),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: openLanguageDialog,
                   ),
@@ -170,11 +172,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             const SizedBox(height: 20),
 
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
               child: Text(
-                'LEGAL & ABOUT',
-                style: TextStyle(
+                t('section_legal_about'),
+                style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   color: primaryGreen,
@@ -189,20 +191,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.privacy_tip_outlined, color: primaryGreen),
-                    title: const Text('Privacy Policy'),
+                    title: Text(t('privacy_policy')),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () {
                       showDialog(
                         context: context,
                         builder: (ctx) => AlertDialog(
-                          title: const Text('Privacy Policy'),
-                          content: const Text(
-                            'Your health data and personal records are encrypted and kept strictly confidential according to medical privacy standards.',
-                          ),
+                          title: Text(AppTranslate.of(ctx, 'privacy_policy')),
+                          content: Text(AppTranslate.of(ctx, 'privacy_policy_body')),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(ctx),
-                              child: const Text('OK'),
+                              child: Text(AppTranslate.of(ctx, 'ok')),
                             ),
                           ],
                         ),
@@ -212,20 +212,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Divider(height: 1, indent: 50),
                   ListTile(
                     leading: const Icon(Icons.article_outlined, color: primaryGreen),
-                    title: const Text('Terms of Service'),
+                    title: Text(t('terms_of_service')),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () {
                       showDialog(
                         context: context,
                         builder: (ctx) => AlertDialog(
-                          title: const Text('Terms of Service'),
-                          content: const Text(
-                            'By using Doctor Appointment App, you agree to follow healthcare consultation rules and respect appointment schedules.',
-                          ),
+                          title: Text(AppTranslate.of(ctx, 'terms_of_service')),
+                          content: Text(AppTranslate.of(ctx, 'terms_of_service_body')),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(ctx),
-                              child: const Text('OK'),
+                              child: Text(AppTranslate.of(ctx, 'ok')),
                             ),
                           ],
                         ),
@@ -233,10 +231,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     },
                   ),
                   const Divider(height: 1, indent: 50),
-                  const ListTile(
-                    leading: Icon(Icons.info_outline, color: primaryGreen),
-                    title: Text('App Version'),
-                    subtitle: Text('Version 1.0.0+1 (Build 2025)'),
+                  ListTile(
+                    leading: const Icon(Icons.info_outline, color: primaryGreen),
+                    title: Text(t('app_version')),
+                    subtitle: Text(t('app_version_value')),
                   ),
                 ],
               ),

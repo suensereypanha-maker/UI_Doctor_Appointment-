@@ -61,6 +61,13 @@ flutter:
   assets:
      - assets/img/
 
+  fonts:
+    - family: Khmer OS Siemreap
+      fonts:
+        - asset: assets/fonts/Siemreap-Regular.ttf
+        - asset: assets/fonts/Siemreap-Bold.ttf
+          weight: 700
+
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
